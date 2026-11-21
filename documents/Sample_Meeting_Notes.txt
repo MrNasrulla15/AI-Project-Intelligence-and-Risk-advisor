@@ -1,0 +1,3 @@
+Meeting Date: 2026-11-20
+Attendees: Alice, Bob, Charlie
+Risk: API integration delayed by 3 days due to vendor outage.
