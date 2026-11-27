@@ -1,146 +1,93 @@
 """
-Retrieves relevant document chunks from ChromaDB and formats them into
-an augmented prompt context block with verified citations.
-
-Defends against:
-- Threat #16: Citation & Source Attribution Hallucination (via structured source tags)
-- Threat #15: Hallucination from Poor Retrieval (via similarity threshold gating)
-- Threat #17: Context Window Overload (via top-k truncation)
+Coordinates semantic query retrieval between DocumentEmbedder and ProjectVectorStore.
+Implements:
+- Query embedding generation
+- Nearest-neighbor similarity search
+- Relevance score thresholding (defending against Threat #15: Hallucinations)
+- Structured citation and context-block formatting (defending against Threat #16: Attribution Hallucinations)
 """
 
-from typing import List, Dict, Any, Optional
+from typing import Dict, Any, List
 from rag.embedder import DocumentEmbedder
 from rag.vector_store import ProjectVectorStore
 
 
 class DocumentRetriever:
     """
-    Coordinates query embedding, vector similarity search, threshold filtering,
-    and prompt augmentation with source citations.
+    Retrieves and formats grounded context chunks from the vector store
+    for answering user queries.
     """
 
     def __init__(
         self,
-        embedder: Optional[DocumentEmbedder] = None,
-        vector_store: Optional[ProjectVectorStore] = None,
-        default_min_similarity: float = 0.20
+        embedder: DocumentEmbedder,
+        vector_store: ProjectVectorStore
     ):
         """
-        Initializes the retriever with an embedder and vector store.
+        Initializes the retriever with an embedder and vector store instance.
 
         Args:
-            embedder: DocumentEmbedder instance (creates new one if None).
-            vector_store: ProjectVectorStore instance (creates new one if None).
-            default_min_similarity: Score cutoff (0.0 to 1.0) below which chunks are discarded.
+            embedder (DocumentEmbedder): Initialized embedding wrapper.
+            vector_store (ProjectVectorStore): Initialized persistent vector store.
         """
-        self.embedder = embedder or DocumentEmbedder()
-        self.vector_store = vector_store or ProjectVectorStore()
-        self.default_min_similarity = default_min_similarity
+        self.embedder = embedder
+        self.vector_store = vector_store
 
     def retrieve(
         self,
         query: str,
         top_k: int = 3,
-        min_similarity: Optional[float] = None
-    ) -> List[Dict[str, Any]]:
-        """
-        Retrieves the top-k most semantically relevant chunks above the similarity threshold.
-
-        Args:
-            query (str): The user's question or search phrase.
-            top_k (int): Maximum number of chunks to return (default: 3).
-            min_similarity (float, optional): Custom similarity cutoff (overrides default).
-
-        Returns:
-            List[Dict[str, Any]]: Relevant chunk dictionaries with similarity scores.
-        """
-        cleaned_query = query.strip() if query else ""
-        if not cleaned_query:
-            return []
-
-        threshold = min_similarity if min_similarity is not None else self.default_min_similarity
-
-        # 1. Convert query to vector embedding
-        query_vector = self.embedder.embed_query(cleaned_query)
-
-        # 2. Search ChromaDB
-        raw_results = self.vector_store.search(query_vector, n_results=top_k)
-
-        # 3. Filter out low-confidence chunks (similarity threshold gating)
-        filtered_results = [
-            chunk for chunk in raw_results
-            if chunk["similarity"] >= threshold
-        ]
-
-        return filtered_results
-
-    def format_context(self, chunks: List[Dict[str, Any]]) -> str:
-        """
-        Formats retrieved chunks into a clean context block with explicit source citations.
-
-        Args:
-            chunks: List of chunk dictionaries returned by retrieve().
-
-        Returns:
-            str: Formatted context block.
-        """
-        if not chunks:
-            return "No relevant project context found above the similarity threshold."
-
-        formatted_blocks = []
-        for i, chunk in enumerate(chunks, start=1):
-            source = chunk.get("metadata", {}).get("source_file", "Unknown Document")
-            chunk_idx = chunk.get("metadata", {}).get("chunk_index", 0)
-            score = chunk.get("similarity", 0.0)
-            text = chunk.get("text", "").strip()
-
-            block = (
-                f"[Source {i}: {source} | Chunk: {chunk_idx} | Relevance: {score:.2%}]\n"
-                f"{text}"
-            )
-            formatted_blocks.append(block)
-
-        delimiter = "\n" + "-" * 50 + "\n"
-        return delimiter.join(formatted_blocks)
-
-    def build_augmented_prompt(
-        self,
-        query: str,
-        top_k: int = 3,
-        min_similarity: Optional[float] = None
+        similarity_threshold: float = 0.25
     ) -> Dict[str, Any]:
         """
-        Constructs the complete RAG prompt ready for future LLM consumption.
+        Executes semantic search for a query and constructs a cited context block.
 
         Args:
-            query: The user's question.
-            top_k: Number of chunks to retrieve.
-            min_similarity: Confidence cutoff.
+            query (str): The search question or topic.
+            top_k (int): Maximum number of matching chunks to return.
+            similarity_threshold (float): Minimum cosine similarity (0.0 to 1.0)
+                                          required to consider a chunk relevant.
 
         Returns:
-            dict containing:
+            Dict[str, Any]: A retrieval payload containing:
                 - query (str)
-                - chunks (list)
-                - context_text (str)
-                - augmented_prompt (str)
+                - total_matches (int)
+                - results (List[Dict])
+                - context_block (str): Formatted prompt-ready context with citations
+                - has_relevant_context (bool)
         """
-        chunks = self.retrieve(query, top_k=top_k, min_similarity=min_similarity)
-        context = self.format_context(chunks)
+        # 1. Embed query
+        query_vector = self.embedder.embed_query(query)
 
-        prompt_template = (
-            "You are an AI Project Intelligence Advisor. Answer the question using ONLY "
-            "the retrieved project context below. If the context does not contain enough "
-            "information, clearly state that the uploaded project documents do not mention it.\n\n"
-            f"=== RETRIEVED PROJECT CONTEXT ===\n"
-            f"{context}\n\n"
-            f"=== USER QUESTION ===\n"
-            f"{query}\n\n"
-            f"=== GROUNDED ANSWER ==="
+        # 2. Query vector store
+        raw_results = self.vector_store.search(
+            query_embedding=query_vector,
+            n_results=top_k
         )
+
+        # 3. Filter using similarity threshold (defending against out-of-domain noise)
+        filtered_results = [
+            r for r in raw_results
+            if r["similarity"] >= similarity_threshold
+        ]
+
+        # 4. Build cited context block for prompt augmentation
+        context_parts = []
+        for i, item in enumerate(filtered_results, start=1):
+            source = item["metadata"].get("source_file", "unknown")
+            chunk_idx = item["metadata"].get("chunk_index", 0)
+            score = item["similarity"]
+
+            header = f"--- [Citation {i} | Source: {source} | Chunk: {chunk_idx} | Relevance: {score:.2f}] ---"
+            body = item["text"]
+            context_parts.append(f"{header}\n{body}")
+
+        context_block = "\n\n".join(context_parts)
 
         return {
             "query": query,
-            "chunks": chunks,
-            "context_text": context,
-            "augmented_prompt": prompt_template
+            "total_matches": len(filtered_results),
+            "results": filtered_results,
+            "context_block": context_block,
+            "has_relevant_context": len(filtered_results) > 0
         }
