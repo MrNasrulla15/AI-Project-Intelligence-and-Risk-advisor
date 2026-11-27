@@ -1,6 +1,4 @@
 """
-rag/vector_store.py
--------------------
 Manages persistent vector storage and similarity retrieval using ChromaDB.
 Stores:
 - Unique chunk IDs

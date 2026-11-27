@@ -1,6 +1,4 @@
 """
-ingestion/validator.py
-----------------------
 Validates uploaded documents before they enter the extraction and chunking pipeline.
 Guards against:
 - Non-existent files (FileNotFoundError)

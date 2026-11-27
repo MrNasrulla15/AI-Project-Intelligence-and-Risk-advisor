@@ -1,0 +1,9 @@
+venv/
+chroma_db/
+.env
+__pycache__/
+*.pyc
+# Learning notes and internal docs (kept local for study)
+*.md
+!README.md
+notes/

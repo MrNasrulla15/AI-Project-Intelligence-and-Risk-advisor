@@ -1,6 +1,4 @@
 """
-ingestion/extractor.py
-----------------------
 Extracts clean plain text from validated files:
 - .txt  -> Built-in UTF-8 reading
 - .pdf  -> PyMuPDF (pymupdf) page-by-page extraction

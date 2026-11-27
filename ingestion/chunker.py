@@ -1,6 +1,4 @@
 """
-ingestion/chunker.py
---------------------
 Splits extracted document text into overlapping chunks using a sliding window.
 Attaches metadata (chunk_id, source_file, chunk_index, char_count) to each chunk
 to satisfy Document Data Model 3 and enable precise retrieval citations.
