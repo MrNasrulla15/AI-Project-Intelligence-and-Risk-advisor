@@ -1,0 +1,201 @@
+================================================================================
+PROJECT NEXUS: WEB PLATFORM BACKEND MODERNIZATION & DATABASE SCALING
+OFFICIAL ENGINEERING MEETING MINUTES & TRANSCRIPTS
+ORGANIZATION: ENTERPRISE PLATFORM ENGINEERING GROUP
+TECHNICAL LEAD: KESHAV YADAV
+COLLABORATORS: ANANYA RAO, ROHAN SHARMA, RAJESH IYER, SNEHA PATEL, AMIT VERMA
+================================================================================
+
+DOCUMENT OVERVIEW:
+This document contains the unredacted chronological transcripts of four core
+engineering sessions conducted during Sprint 3 of Project Nexus. These notes
+capture technical debates, operational standups, emergency blocker triages,
+and the end-of-sprint retrospective.
+
+--------------------------------------------------------------------------------
+MEETING 1: SPRINT 3 PLANNING & ARCHITECTURE ALIGNMENT
+Date: Monday, November 10, 2026 | Time: 09:30 - 11:45 IST
+Location: Conference Room Gamma & Google Meet Bridge
+Attendees:
+  - Keshav Yadav (Technical Lead & Solutions Architect) - Chair
+  - Ananya Rao (Senior Backend & API Engineer)
+  - Rohan Sharma (Senior Frontend Lead)
+  - Rajesh Iyer (Lead Database Administrator)
+  - Sneha Patel (QA Automation & Performance Lead)
+  - Amit Verma (DevOps & Site Reliability Engineer)
+
+AGENDA:
+1. Review Sprint 2 completed deliverables (Database schema draft, Auth baseline).
+2. Commit to Sprint 3 sprint goals and allocate 40 Story Points.
+3. Finalize authentication token architecture (JWT vs. Stateful Session Cookies).
+4. Review third-party integration constraints (Stripe payments & SendGrid notifications).
+
+MEETING TRANSCRIPT & TECHNICAL DISCUSSIONS:
+
+Keshav Yadav (09:32):
+"Good morning everyone. Let's get right into Sprint 3 planning. In Sprint 2, we successfully validated the initial schema migrations for our users and organizations tables. However, over the past week, user registrations surged another 15%, and our legacy database server on RDS hit 88% CPU during peak hours between 2 PM and 5 PM. Our primary objective for Sprint 3 is to decouple the API layer, transition from monolithic session cookies to stateless JWTs, and implement the initial Redis caching tier for user profiles. Our committed capacity for this sprint is 40 story points."
+
+Rohan Sharma (09:38):
+"Before we assign story points, I need to bring up the friction we had last sprint on authentication. In the frontend React codebase, we still have legacy Axios interceptors expecting session cookies on every request. If Ananya's team switches the backend endpoints to Bearer JWTs without giving us a backwards-compatible bridge, the entire admin dashboard will break on deployment day. Can we agree on the token payload structure today?"
+
+Ananya Rao (09:44):
+"I understand your concern, Rohan. We are implementing stateless RS256 signed JSON Web Tokens. The token payload will strictly contain the user UUID, email, assigned role (Admin, Manager, or Standard User), and the expiration timestamp set to 60 minutes. We are also introducing an HTTP-only secure refresh token cookie with a 14-day lifespan. This completely eliminates server-side session lookups in PostgreSQL, reducing per-request latency from 180 milliseconds down to less than 15 milliseconds."
+
+Rajesh Iyer (09:52):
+"From the database side, this is a massive relief. Right now, our active session table has 1.8 million records, and every API request performs a SELECT query with an un-indexed JOIN on user metadata. If Ananya offloads session validation to stateless JWT verification in FastAPI memory, my query throughput capacity jumps by at least 35%. However, Ananya, what happens when an admin revokes a user's permissions mid-session?"
+
+Ananya Rao (09:58):
+"We discussed this in the architecture review. We will use a distributed Redis blacklist with a 60-minute time-to-live. Revoked token identifiers (JTI) will be pushed to Redis. The FastAPI auth middleware checks Redis via an O(1) in-memory lookup. If the JTI is not in the blacklist, the request proceeds without ever hitting PostgreSQL."
+
+Sneha Patel (10:07):
+"From a testing perspective, my team needs the OpenAPI / Swagger JSON contract by Wednesday at the latest. During Sprint 2, the backend team changed the user response payload from snake_case to camelCase without updating the schema, which failed 18 of our automated Cypress integration tests. If that happens mid-sprint, our regression suite will report false positives and delay release sign-off."
+
+Keshav Yadav (10:14):
+"Agreed. Ananya, please ensure Pydantic models in FastAPI enforce strict camelCase serialization using alias generators, and push the generated OpenAPI spec to our staging repository automatically on pull request merge. Let's review the third-party integrations. Amit, what is our status with Stripe and SendGrid?"
+
+Amit Verma (10:22):
+"SendGrid automated transaction emails are ready on the staging environment, but we hit their free tier rate limit of 10,000 emails during load testing last Thursday. We need an asynchronous Celery worker queue backed by Redis so that outbound email bursts are throttled and queued instead of dropping webhooks. For Stripe, our test sandbox webhook signing secret expired over the weekend. I requested an update from our finance admin, but approval is still pending."
+
+Keshav Yadav (10:35):
+"Let's formalize the Sprint 3 commitments:
+1. Complete JWT Auth & Role-Based Access Control (8 SP) - Owner: Ananya
+2. Redis User Profile Caching layer (5 SP) - Owner: Ananya & Rajesh
+3. Database Query Indexing & Connection Pooling with PgBouncer (8 SP) - Owner: Rajesh
+4. Stripe Payment Gateway Webhook integration (8 SP) - Owner: Ananya
+5. SendGrid Asynchronous Notification Dispatcher (5 SP) - Owner: Amit
+6. End-to-End Test Suite Modernization (6 SP) - Owner: Sneha & Rohan
+Total: 40 Story Points. Let's execute."
+
+--------------------------------------------------------------------------------
+MEETING 2: MID-SPRINT STANDUP & FRICTION POINTS
+Date: Friday, November 14, 2026 | Time: 10:00 - 10:35 IST
+Location: Google Meet Virtual Standup
+Attendees: Full Engineering Team
+
+MEETING TRANSCRIPT & IMPEDIMENTS DISCUSSED:
+
+Keshav Yadav (10:01):
+"Welcome to Day 5 standup. We are at the midpoint of Sprint 3. Let's do a fast round of updates, focusing strictly on completed tasks, today's plan, and active blockers."
+
+Rohan Sharma (10:03):
+"I'll start, and to be honest, I am completely blocked. The frontend team was scheduled to begin wiring the new User Profile and Dashboard Analytics components today. However, the backend staging endpoints are still returning 502 Bad Gateway. Furthermore, Ananya and I haven't finalized the response schema for nested organization permissions. My team cannot write mock handlers when the payload contract keeps shifting. If we don't have working endpoints by Monday morning, our UI story points are at severe risk of slipping into Sprint 4."
+
+Ananya Rao (10:08):
+"Rohan, I apologize for the delay. The 502 error on staging is related to the PostgreSQL connection pool exhaustion that Rajesh and I investigated yesterday. We had 150 idle connections hanging because SQLAlchemy was not disposing connections after unhandled exception blocks in our test runners. I patched the connection teardown logic this morning and pushed commit 4b89f12. The staging server is back online. Regarding the organization permissions schema: I will publish the exact Pydantic schema by 2 PM today."
+
+Rajesh Iyer (10:15):
+"Adding to Ananya's point on the database: while analyzing query logs, I discovered that queries against the user_activity_logs table are scanning 4.2 million rows because there is no composite index on (user_id, created_at). A single dashboard page load was triggering 8 sequential queries taking 3.8 seconds total. I have drafted migration script V004_add_activity_indexes.sql. I will apply this to staging after lunch. Once applied, execution time should drop to 45 milliseconds."
+
+Sneha Patel (10:23):
+"On the QA front: we have automated 14 integration test cases for the JWT login flow. Token issuance, expiration, and refresh token rotation are passing smoothly. However, we cannot test the payment checkout flow because the Stripe sandbox credentials are still invalid. Amit, do we have an ETA on the finance team approving the updated Stripe API keys?"
+
+Amit Verma (10:28):
+"I escalated the Stripe ticket to our Director of Engineering this morning. The finance team had an administrative hold on the developer corporate credit card. It should be unblocked by end of day. On the infrastructure side, I configured PgBouncer on our staging cluster with a pool size of 25 connections per container, which should permanently prevent the 502 errors Rohan encountered."
+
+Keshav Yadav (10:33):
+"Thank you all. The critical path right now is:
+1. Rajesh applies the activity log index migration.
+2. Ananya delivers the frozen OpenAPI schema to Rohan by 2 PM.
+3. Amit verifies Stripe sandbox credentials.
+Let's stay aligned and maintain momentum."
+
+--------------------------------------------------------------------------------
+MEETING 3: EMERGENCY BLOCKER TRIAGE - STAGING DATABASE DISK OUTAGE
+Date: Wednesday, November 19, 2026 | Time: 14:15 - 15:30 IST
+Location: Slack Huddle & Incident Bridge #incident-staging-down
+Attendees: Keshav Yadav, Rajesh Iyer, Amit Verma, Rohan Sharma
+
+INCIDENT CONTEXT:
+At 13:48 IST, automated alerts triggered in Slack #alerts-staging:
+[CRITICAL] AWS RDS PostgreSQL Storage Utilization > 98%.
+Within 12 minutes, the staging database ran out of disk space, entered read-only
+mode, and all staging backend services collapsed with 500 Internal Server Errors.
+
+TRANSCRIPT & ROOT CAUSE INVESTIGATION:
+
+Keshav Yadav (14:16):
+"Alright team, let's understand what happened. Staging has been completely unresponsive for 25 minutes. All QA integration runs are failing, and the frontend team is paralyzed. Rajesh, why did an 80 GB storage volume fill up in the middle of a development sprint?"
+
+Rajesh Iyer (14:20):
+"I just pulled the disk allocation metrics via AWS CLI. The storage exhaustion was caused by two compounding factors:
+First: When we ran our dry-run migration to test moving 500,000 legacy records into our normalized schema yesterday evening, PostgreSQL generated 42 GB of Write-Ahead Logs (WAL) because the migration script performed unbatched INSERT INTO ... SELECT operations inside a single uncommitted transaction block.
+Second: The automated pg_dump backup script was configured to save uncompressed database snapshots every 4 hours to the local /var/lib/postgresql mount point instead of streaming directly to our S3 backup bucket. Over the last 48 hours, 6 raw snapshots consumed another 35 GB of disk space."
+
+Amit Verma (14:27):
+"I can confirm Rajesh's findings. I am looking at the instance mount points right now. /dev/xvda1 is at 100% capacity with exactly 48 megabytes free. PostgreSQL safe-mode kicked in and terminated all active write connections to prevent B-tree index corruption."
+
+Keshav Yadav (14:31):
+"What is our immediate mitigation plan to bring staging back online without losing the migration test datasets?"
+
+Rajesh Iyer (14:34):
+"Step 1: I will manually purge the local uncompressed pg_dump snapshots older than 24 hours from the root partition. That will immediately free up roughly 28 GB.
+Step 2: Amit, please modify the AWS RDS storage allocation to enable Auto-Scaling with a ceiling of 200 GB, and trigger an immediate storage expansion from 80 GB to 120 GB.
+Step 3: I will rewrite the user migration script to process records in chunks of 5,000 rows with explicit COMMIT statements and VACUUM ANALYZE between batches to prevent WAL log explosion."
+
+Amit Verma (14:41):
+"I have initiated the AWS RDS volume modification to 120 GB. AWS reports the volume status as 'storage-optimization'. The disk resize will take approximately 45 minutes to finish allocating blocks. While that runs, I am reconfiguring our backup cron job to pipe snapshots directly through gzip and upload to s3://nexus-staging-db-backups/."
+
+Keshav Yadav (14:47):
+"Where is Ananya? She was scheduled to lead the Stripe webhook review this afternoon."
+
+Amit Verma (14:50):
+"Ananya sent an urgent message to HR and me at noon. She came down with severe viral flu and fever. The doctor advised strict bed rest for the next 3 days. She is completely offline until Monday."
+
+Rohan Sharma (14:54):
+"That is a massive blow to our schedule. Ananya is the only person who holds the full context on the Stripe signature verification code and the Celery email task dispatcher. With the staging database down and Ananya out sick for 3 days, there is zero probability that we can complete the 40 committed story points by Friday's sprint deadline."
+
+Keshav Yadav (15:02):
+"Let's be realistic and practice professional engineering governance. We will not rush unreviewed code into production or force a sick team member to work.
+Here is the operational directive:
+1. Amit and Rajesh focus entirely on staging recovery and disk auto-scaling today.
+2. Rohan and Sneha will pause external API integration and redirect their bandwidth toward building unit tests for frontend client-side validation and test mocks.
+3. We will formally declare a 4-day sprint schedule extension. The Sprint 3 completion date moves from Friday, November 21 to Tuesday, November 25.
+4. I will document this blocker in our official sprint record and alert stakeholders."
+
+--------------------------------------------------------------------------------
+MEETING 4: SPRINT 3 RETROSPECTIVE & ROOT CAUSE POST-MORTEM
+Date: Friday, November 28, 2026 | Time: 16:00 - 17:30 IST
+Location: Main Engineering Room & Virtual Bridge
+Attendees: Full Engineering Team
+
+MEETING TRANSCRIPT & POST-MORTEM REVIEW:
+
+Keshav Yadav (16:02):
+"Thank you all for being here. Sprint 3 is officially closed. Let's look at our final metrics honestly:
+- Planned Story Points: 40
+- Completed Story Points: 26
+- Velocity Realization: 65%
+- Schedule Slippage: Completed 4 days behind initial schedule
+We successfully delivered the core JWT Authentication engine, the normalized PostgreSQL database schema, and the Redis user profile caching tier. However, the Stripe webhook integration and SendGrid notification dispatcher slipped and will be carried over into Sprint 4. The purpose of this retrospective is not to assign blame, but to dissect our systemic failures and establish concrete rules so Sprint 4 executes with reliability."
+
+Rohan Sharma (16:11):
+"What Went Well: The new JWT authentication middleware is blazing fast. In our local frontend benchmarking, login and token refresh operations take 24 milliseconds, compared to 280 milliseconds with the old session cookies. The user experience feels modern and instantaneous.
+What Needs Improvement: We had severe communication gaps around API contracts early in the sprint. I spent two days writing frontend forms against an assumed schema, only to scrap that work when Ananya published the backend models. In Sprint 4, we must freeze the API contracts before a single line of React code is written."
+
+Ananya Rao (16:21):
+"I want to thank the team for covering for me during my medical absence.
+What Went Well: When I returned on Monday, Rajesh and Amit had not only resolved the database outage but also configured PgBouncer and storage auto-scaling, which made completing the JWT code painless.
+What Needs Improvement: I created a dangerous single point of failure by holding all the context for the Stripe integration. No one else knew how our webhook idempotency logic was structured. Moving forward, I commit to writing technical specification docs in our repository before beginning complex implementations, so anyone can step in if an emergency occurs."
+
+Rajesh Iyer (16:32):
+"From the database perspective, the staging disk outage was an expensive lesson in operational discipline.
+Action Item: I have already configured automated CloudWatch disk alarms at 75% and 85% storage utilization. Furthermore, WAL archiving is now configured with strict retention caps. No migration script will ever run without batching again. On the positive side: our composite indexes on user_activity_logs reduced average query time from 3.8 seconds to 32 milliseconds—a 99% improvement."
+
+Sneha Patel (16:42):
+"On the QA side: despite the setbacks, our test automation maturity increased significantly. We wrote 42 automated tests for auth and database operations.
+Critical Warning: Our end-to-end integration test suite is beginning to take 28 minutes to run on GitHub Actions. If we don't implement parallel test execution across multiple runners in Sprint 4, our deployment pipeline will become the next major bottleneck."
+
+Amit Verma (16:51):
+"DevOps Commitments for Sprint 4:
+1. I will configure pytest-xdist on our CI runners to distribute tests across 4 parallel containers, bringing run time down under 8 minutes.
+2. I will implement AWS Secrets Manager for all third-party API credentials, with automated expiration notices sent to Slack 14 days before keys expire."
+
+Keshav Yadav (17:15):
+"Excellent takeaways. Here are our formal commitments for Sprint 4:
+1. Sprint 4 capacity is adjusted to 30 Story Points (including the 14 carried over points).
+2. Daily pairing and documentation to eliminate single-person dependencies.
+3. Automated disk monitoring and parallelized CI testing.
+Sprint 3 was challenging, but the architectural foundation we built is rock solid. Let's make Sprint 4 our cleanest delivery yet."
+================================================================================
+END OF MEETING NOTES TRANSCRIPT
+================================================================================
