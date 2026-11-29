@@ -3,8 +3,8 @@ Coordinates semantic query retrieval between DocumentEmbedder and ProjectVectorS
 Implements:
 - Query embedding generation
 - Nearest-neighbor similarity search
-- Relevance score thresholding (defending against Threat #15: Hallucinations)
-- Structured citation and context-block formatting (defending against Threat #16: Attribution Hallucinations)
+- Relevance score thresholding to filter low-confidence matches
+- Structured citation and context-block formatting for grounded prompt generation
 """
 
 from typing import Dict, Any, List
@@ -65,7 +65,7 @@ class DocumentRetriever:
             n_results=top_k
         )
 
-        # 3. Filter using similarity threshold (defending against out-of-domain noise)
+        # 3. Filter using similarity threshold to suppress out-of-domain noise
         filtered_results = [
             r for r in raw_results
             if r["similarity"] >= similarity_threshold

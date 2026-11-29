@@ -1,14 +1,15 @@
 """
 Command Line Interface (CLI) for the AI Project Intelligence & Risk Advisor.
-Milestone 1 Entry Point:
-- Ingest single documents (PDF, DOCX, CSV, TXT)
-- Ingest entire document directories
-- Semantic search & context retrieval with citations
-- Vector store status & management
+Provides commands for:
+- Document ingestion (PDF, DOCX, CSV, TXT) and ChromaDB indexing
+- Semantic search and context retrieval with grounded citations
+- Automated project intelligence agents (scope, risk forecasting, blocker triage)
+- Parallel multi-agent pipeline execution
 """
 
 import argparse
 import sys
+import concurrent.futures
 from pathlib import Path
 
 from ingestion.extractor import extract_text
@@ -16,6 +17,10 @@ from ingestion.chunker import chunk_text
 from rag.embedder import DocumentEmbedder
 from rag.vector_store import ProjectVectorStore
 from rag.retriever import DocumentRetriever
+from agents.llm_client import get_llm_client
+from agents.scope_agent import ScopeExtractionAgent
+from agents.risk_agent import RiskDetectionAgent
+from agents.blocker_agent import BlockerIdentificationAgent
 
 
 # Global cached pipeline singleton to prevent reloading model weights repeatedly
@@ -134,9 +139,81 @@ def handle_clear():
     print("\n🗑️ Knowledge base collection cleared. Total chunks: 0\n")
 
 
+# =====================================================================
+# Agent Handlers
+# =====================================================================
+
+def handle_analyze_scope():
+    """Executes Scope & Deliverables Extraction Agent."""
+    _, _, retriever = get_pipeline()
+    agent = ScopeExtractionAgent(retriever=retriever)
+    agent.extract_scope()
+
+
+def handle_analyze_risks():
+    """Executes Risk Detection & Delivery Forecasting Agent."""
+    _, _, retriever = get_pipeline()
+    agent = RiskDetectionAgent(retriever=retriever)
+    agent.detect_risks()
+
+
+def handle_analyze_blockers():
+    """Executes Blocker & Action Item Identification Agent."""
+    _, _, retriever = get_pipeline()
+    agent = BlockerIdentificationAgent(retriever=retriever)
+    agent.identify_blockers()
+
+
+def handle_analyze_all():
+    """Runs all AI Intelligence Agents in parallel using ThreadPoolExecutor."""
+    _, _, retriever = get_pipeline()
+    llm_client = get_llm_client()
+
+    print("\n" + "=" * 76)
+    print("🚀 RUNNING MULTI-AGENT PROJECT INTELLIGENCE SUITE (PARALLEL EXECUTION)")
+    print("=" * 76)
+    print("⚡ Launching Scope, Risk, and Blocker agents concurrently in worker threads...\n")
+
+    scope_agent = ScopeExtractionAgent(retriever=retriever, llm_client=llm_client)
+    risk_agent = RiskDetectionAgent(retriever=retriever, llm_client=llm_client)
+    blocker_agent = BlockerIdentificationAgent(retriever=retriever, llm_client=llm_client)
+
+    # Execute all 3 agents in parallel to maximize throughput
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        future_scope = executor.submit(scope_agent.extract_scope, print_to_terminal=False)
+        future_risk = executor.submit(risk_agent.detect_risks, print_to_terminal=False)
+        future_blocker = executor.submit(blocker_agent.identify_blockers, print_to_terminal=False)
+
+        # Collect validated report models as threads finish
+        scope_report = future_scope.result()
+        risk_report = future_risk.result()
+        blocker_report = future_blocker.result()
+
+    print("✅ All parallel worker threads completed and validated their schemas.")
+    print("   Rendering consolidated intelligence reports:\n")
+
+    # Orderly, clean sequential printing to avoid terminal interleaving
+    print(">>> Phase 1/3: Project Scope Intelligence:")
+    scope_agent.print_summary(scope_report)
+
+    print(">>> Phase 2/3: Delivery Risk & Forecasting Intelligence:")
+    risk_agent.print_summary(risk_report)
+
+    print(">>> Phase 3/3: Blockers, Decisions & Action Items:")
+    blocker_agent.print_summary(blocker_report)
+
+    print("\n" + "=" * 76)
+    print("✨ ALL INTELLIGENCE AGENTS EXECUTED SUCCESSFULLY IN PARALLEL!")
+    print("   Generated JSON Artifacts:")
+    print("   1. Scope Report:     reports/scope_report.json")
+    print("   2. Risk Report:      reports/risk_report.json")
+    print("   3. Blocker Report:   reports/blocker_report.json")
+    print("=" * 76 + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="AI Project Intelligence & Risk Advisor - Milestone 1 CLI"
+        description="AI Project Intelligence & Risk Advisor"
     )
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
@@ -160,6 +237,12 @@ def main():
     # Command: clear
     subparsers.add_parser("clear", help="Clear all indexed chunks in ChromaDB")
 
+    # Agent Commands
+    subparsers.add_parser("analyze-scope", help="Extract scope, deliverables, milestones, and team roles")
+    subparsers.add_parser("analyze-risks", help="Detect technical/schedule risks and forecast delivery velocity")
+    subparsers.add_parser("analyze-blockers", help="Identify active blockers, architectural decisions, and action items")
+    subparsers.add_parser("analyze-all", help="Run the complete multi-agent intelligence analysis pipeline")
+
     args = parser.parse_args()
 
     if args.command == "ingest":
@@ -172,6 +255,14 @@ def main():
         handle_status()
     elif args.command == "clear":
         handle_clear()
+    elif args.command == "analyze-scope":
+        handle_analyze_scope()
+    elif args.command == "analyze-risks":
+        handle_analyze_risks()
+    elif args.command == "analyze-blockers":
+        handle_analyze_blockers()
+    elif args.command == "analyze-all":
+        handle_analyze_all()
     else:
         parser.print_help()
 
