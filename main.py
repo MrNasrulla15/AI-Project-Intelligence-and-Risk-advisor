@@ -4,7 +4,9 @@ Provides commands for:
 - Document ingestion (PDF, DOCX, CSV, TXT) and ChromaDB indexing
 - Semantic search and context retrieval with grounded citations
 - Automated project intelligence agents (scope, risk forecasting, blocker triage)
-- Parallel multi-agent pipeline execution
+- Formal documentation synthesis (User Stories, Risk Register, Action Items)
+- Deterministic project health scoring (0-100 across weighted dimensions)
+- Grounded conversational Q&A assistant (single-shot and interactive chat)
 """
 
 import argparse
@@ -21,6 +23,9 @@ from agents.llm_client import get_llm_client
 from agents.scope_agent import ScopeExtractionAgent
 from agents.risk_agent import RiskDetectionAgent
 from agents.blocker_agent import BlockerIdentificationAgent
+from agents.doc_agent import DocumentationGenerationAgent
+from agents.chat_assistant import ProjectChatAssistant
+from scoring.health_scorer import ProjectHealthScorer
 
 
 # Global cached pipeline singleton to prevent reloading model weights repeatedly
@@ -202,13 +207,45 @@ def handle_analyze_all():
     print(">>> Phase 3/3: Blockers, Decisions & Action Items:")
     blocker_agent.print_summary(blocker_report)
 
+    print(">>> Consolidated Project Health Scorecard:")
+    scorer = ProjectHealthScorer()
+    scorer.score_from_models(scope=scope_report, risk_report=risk_report, blocker_report=blocker_report)
+
     print("\n" + "=" * 76)
     print("✨ ALL INTELLIGENCE AGENTS EXECUTED SUCCESSFULLY IN PARALLEL!")
     print("   Generated JSON Artifacts:")
     print("   1. Scope Report:     reports/scope_report.json")
     print("   2. Risk Report:      reports/risk_report.json")
     print("   3. Blocker Report:   reports/blocker_report.json")
+    print("   4. Health Report:    reports/health_report.json")
     print("=" * 76 + "\n")
+
+
+def handle_generate_docs():
+    """Generates User Stories, Risk Register, and Action Items from project docs."""
+    _, _, retriever = get_pipeline()
+    agent = DocumentationGenerationAgent(retriever=retriever)
+    agent.generate_docs()
+
+
+def handle_health_score():
+    """Computes and displays the deterministic 0-100 Project Health Scorecard."""
+    scorer = ProjectHealthScorer()
+    scorer.compute_health_score()
+
+
+def handle_ask(question: str):
+    """Answers a single project question grounded in documents and reports."""
+    _, _, retriever = get_pipeline()
+    assistant = ProjectChatAssistant(retriever=retriever)
+    assistant.ask(question)
+
+
+def handle_chat():
+    """Launches the interactive multi-turn conversational intelligence assistant."""
+    _, _, retriever = get_pipeline()
+    assistant = ProjectChatAssistant(retriever=retriever)
+    assistant.start_interactive_session()
 
 
 def main():
@@ -237,32 +274,40 @@ def main():
     # Command: clear
     subparsers.add_parser("clear", help="Clear all indexed chunks in ChromaDB")
 
-    # Agent Commands
+    # Agent & Analytics Commands
     subparsers.add_parser("analyze-scope", help="Extract scope, deliverables, milestones, and team roles")
     subparsers.add_parser("analyze-risks", help="Detect technical/schedule risks and forecast delivery velocity")
     subparsers.add_parser("analyze-blockers", help="Identify active blockers, architectural decisions, and action items")
-    subparsers.add_parser("analyze-all", help="Run the complete multi-agent intelligence analysis pipeline")
+    subparsers.add_parser("analyze-all", help="Run parallel extraction suite and compute project health score")
+    subparsers.add_parser("generate-docs", help="Synthesize User Stories, Risk Register, and Action Items")
+    subparsers.add_parser("health-score", help="Compute deterministic 0-100 project health score breakdown")
+
+    ask_parser = subparsers.add_parser("ask", help="Ask the grounded conversational assistant a single question")
+    ask_parser.add_argument("question", type=str, help="Natural-language question about the project")
+
+    subparsers.add_parser("chat", help="Start interactive multi-turn conversational project assistant")
 
     args = parser.parse_args()
 
-    if args.command == "ingest":
-        handle_ingest(args.file_path)
-    elif args.command == "ingest-all":
-        handle_ingest_all(args.folder_path)
-    elif args.command == "query":
-        handle_query(args.question, top_k=args.top_k, threshold=args.threshold)
-    elif args.command == "status":
-        handle_status()
-    elif args.command == "clear":
-        handle_clear()
-    elif args.command == "analyze-scope":
-        handle_analyze_scope()
-    elif args.command == "analyze-risks":
-        handle_analyze_risks()
-    elif args.command == "analyze-blockers":
-        handle_analyze_blockers()
-    elif args.command == "analyze-all":
-        handle_analyze_all()
+    dispatch = {
+        "ingest": lambda: handle_ingest(args.file_path),
+        "ingest-all": lambda: handle_ingest_all(args.folder_path),
+        "query": lambda: handle_query(args.question, top_k=args.top_k, threshold=args.threshold),
+        "status": handle_status,
+        "clear": handle_clear,
+        "analyze-scope": handle_analyze_scope,
+        "analyze-risks": handle_analyze_risks,
+        "analyze-blockers": handle_analyze_blockers,
+        "analyze-all": handle_analyze_all,
+        "generate-docs": handle_generate_docs,
+        "health-score": handle_health_score,
+        "ask": lambda: handle_ask(args.question),
+        "chat": handle_chat,
+    }
+
+    handler = dispatch.get(args.command)
+    if handler:
+        handler()
     else:
         parser.print_help()
 
