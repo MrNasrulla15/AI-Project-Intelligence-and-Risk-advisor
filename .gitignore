@@ -1,13 +1,19 @@
+# Environment & Secrets
 venv/
-chroma_db/
 .env
+
+# Python Bytecode & Test Caches
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+
+# Runtime Vector Store & Generated Reports
+data/chroma_db/
+data/reports/
+chroma_db/
+reports/
 
 # Learning notes and internal docs (kept local for study)
 *.md
 !README.md
 notes/
-
-# Runtime Generated Reports
-reports/

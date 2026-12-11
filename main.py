@@ -14,18 +14,18 @@ import sys
 import concurrent.futures
 from pathlib import Path
 
-from ingestion.extractor import extract_text
-from ingestion.chunker import chunk_text
-from rag.embedder import DocumentEmbedder
-from rag.vector_store import ProjectVectorStore
-from rag.retriever import DocumentRetriever
-from agents.llm_client import get_llm_client
-from agents.scope_agent import ScopeExtractionAgent
-from agents.risk_agent import RiskDetectionAgent
-from agents.blocker_agent import BlockerIdentificationAgent
-from agents.doc_agent import DocumentationGenerationAgent
-from agents.chat_assistant import ProjectChatAssistant
-from scoring.health_scorer import ProjectHealthScorer
+from backend.ingestion.extractor import extract_text
+from backend.ingestion.chunker import chunk_text
+from backend.rag.embedder import DocumentEmbedder
+from backend.rag.vector_store import ProjectVectorStore
+from backend.rag.retriever import DocumentRetriever
+from backend.agents.llm_client import get_llm_client
+from backend.agents.scope_agent import ScopeExtractionAgent
+from backend.agents.risk_agent import RiskDetectionAgent
+from backend.agents.blocker_agent import BlockerIdentificationAgent
+from backend.agents.doc_agent import DocumentationGenerationAgent
+from backend.agents.chat_assistant import ProjectChatAssistant
+from backend.scoring.health_scorer import ProjectHealthScorer
 
 
 # Global cached pipeline singleton to prevent reloading model weights repeatedly
@@ -248,6 +248,14 @@ def handle_chat():
     assistant.start_interactive_session()
 
 
+def handle_serve(host: str = "127.0.0.1", port: int = 8000):
+    """Starts the FastAPI Web Dashboard server via Uvicorn."""
+    import uvicorn
+
+    print(f"\n🌐 Starting AI Project Intelligence Dashboard on http://{host}:{port}\n")
+    uvicorn.run("backend.api.server:app", host=host, port=port, reload=False)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="AI Project Intelligence & Risk Advisor"
@@ -287,6 +295,10 @@ def main():
 
     subparsers.add_parser("chat", help="Start interactive multi-turn conversational project assistant")
 
+    serve_parser = subparsers.add_parser("serve", help="Start the FastAPI Web Dashboard & REST API")
+    serve_parser.add_argument("--host", type=str, default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    serve_parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+
     args = parser.parse_args()
 
     dispatch = {
@@ -303,6 +315,7 @@ def main():
         "health-score": handle_health_score,
         "ask": lambda: handle_ask(args.question),
         "chat": handle_chat,
+        "serve": lambda: handle_serve(host=args.host, port=args.port),
     }
 
     handler = dispatch.get(args.command)

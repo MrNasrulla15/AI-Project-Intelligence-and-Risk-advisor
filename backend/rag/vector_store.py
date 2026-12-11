@@ -9,9 +9,11 @@ Configured with cosine distance ("hnsw:space": "cosine").
 """
 
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import chromadb
 from chromadb.config import Settings
+
+from backend.config import CHROMA_DIR
 
 
 class ProjectVectorStore:
@@ -21,17 +23,18 @@ class ProjectVectorStore:
 
     def __init__(
         self,
-        persist_dir: str = "chroma_db",
+        persist_dir: Optional[str] = None,
         collection_name: str = "project_knowledge_base"
     ):
         """
         Initializes persistent ChromaDB client and gets or creates the collection.
 
         Args:
-            persist_dir (str): Folder path on disk where database files are saved.
+            persist_dir (str, optional): Folder path on disk where database files are saved.
+                                         Defaults to `data/chroma_db`.
             collection_name (str): The name of the collection.
         """
-        self.persist_dir = Path(persist_dir)
+        self.persist_dir = Path(persist_dir) if persist_dir else CHROMA_DIR
         self.persist_dir.mkdir(parents=True, exist_ok=True)
         self.collection_name = collection_name
 
@@ -157,6 +160,17 @@ class ProjectVectorStore:
     def count(self) -> int:
         """Returns the total number of chunks currently stored in the collection."""
         return self._collection.count()
+
+    def delete_by_source(self, source_file: str) -> int:
+        """Removes all indexed chunks originating from a specific source filename."""
+        clean_name = (source_file or "").strip()
+        if not clean_name:
+            return 0
+        existing = self._collection.get(where={"source_file": clean_name}, include=[])
+        matched_ids = existing.get("ids") or []
+        if matched_ids:
+            self._collection.delete(ids=matched_ids)
+        return len(matched_ids)
 
     def clear(self) -> None:
         """Deletes all items in the collection (useful for fresh resets)."""

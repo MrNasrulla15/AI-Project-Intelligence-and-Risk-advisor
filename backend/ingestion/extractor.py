@@ -11,7 +11,7 @@ import pymupdf  # PyMuPDF library for PDF parsing
 from docx import Document  # python-docx for DOCX parsing
 import pandas as pd  # pandas for tabular data
 
-from ingestion.validator import validate_file
+from backend.ingestion.validator import validate_file
 
 
 def _extract_txt(path: Path) -> str:

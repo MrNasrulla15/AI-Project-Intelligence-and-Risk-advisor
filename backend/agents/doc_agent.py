@@ -4,18 +4,13 @@ Synthesizes formal Agile User Stories, a Risk Register, and Structured Action It
 from ingested project documentation using grounded semantic retrieval and Pydantic validation.
 """
 
-import os
 import csv
 import json
-import logging
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List
 from pydantic import BaseModel, Field
 
-from rag.retriever import DocumentRetriever
-from agents.llm_client import BaseLLMClient, get_llm_client
-
-logger = logging.getLogger("DocAgent")
+from backend.agents.base_agent import BaseProjectAgent
 
 
 # =====================================================================
@@ -70,7 +65,7 @@ class GeneratedDocsReport(BaseModel):
 # Documentation Generation Agent Implementation
 # =====================================================================
 
-class DocumentationGenerationAgent:
+class DocumentationGenerationAgent(BaseProjectAgent):
     """
     Generates formal User Stories, a Risk Register, and Structured Action Items
     from indexed project documents and renders JSON, Markdown, and CSV views.
@@ -81,68 +76,7 @@ class DocumentationGenerationAgent:
         "technical risks schedule slippage database outages third-party dependencies and resource constraints",
         "engineering action items sprint commitments migration tasks schema handoffs and owners",
     ]
-
-    def __init__(
-        self,
-        retriever: DocumentRetriever,
-        llm_client: Optional[BaseLLMClient] = None,
-        reports_dir: Optional[str] = None,
-        save_reports: Optional[bool] = None,
-    ):
-        """
-        Initializes the Documentation Generation Agent.
-
-        Args:
-            retriever (DocumentRetriever): RAG retrieval pipeline connected to ChromaDB.
-            llm_client (BaseLLMClient, optional): LLM adapter satisfying BaseLLMClient.
-                                                  Defaults to factory `get_llm_client()`.
-            reports_dir (str, optional): Folder path for generated documentation artifacts.
-                                         Defaults to REPORTS_DIR from .env or 'reports'.
-            save_reports (bool, optional): Whether to persist files to disk.
-                                           Defaults to SAVE_REPORTS from .env or True.
-        """
-        self.retriever = retriever
-        self.llm_client = llm_client or get_llm_client()
-        target_dir = reports_dir or os.getenv("REPORTS_DIR", "reports")
-        self.reports_dir = Path(target_dir)
-
-        if save_reports is not None:
-            self.save_reports = save_reports
-        else:
-            self.save_reports = os.getenv("SAVE_REPORTS", "true").lower() in ("true", "1", "yes")
-
-    def _retrieve_grounded_context(self) -> Dict[str, Any]:
-        """Retrieves and deduplicates semantic chunks across targeted documentation queries."""
-        unique_chunks: Dict[tuple, Dict[str, Any]] = {}
-        sources_seen = set()
-
-        for query in self.TARGETED_QUERIES:
-            result = self.retriever.retrieve(query=query, top_k=4, similarity_threshold=0.25)
-            for item in result.get("results", []):
-                meta = item.get("metadata", {})
-                source = meta.get("source_file", "unknown")
-                chunk_idx = meta.get("chunk_index", 0)
-                sources_seen.add(source)
-
-                key = (source, chunk_idx)
-                if key not in unique_chunks:
-                    unique_chunks[key] = {
-                        "source": source,
-                        "chunk_index": chunk_idx,
-                        "similarity": item.get("similarity", 0.0),
-                        "text": item.get("text", ""),
-                    }
-
-        context_parts = []
-        for i, chunk in enumerate(unique_chunks.values(), start=1):
-            header = f"[Citation {i} | Source: {chunk['source']} | Chunk: {chunk['chunk_index']} | Score: {chunk['similarity']:.2f}]"
-            context_parts.append(f"{header}\n{chunk['text']}")
-
-        return {
-            "context_block": "\n\n".join(context_parts),
-            "sources": sorted(list(sources_seen)),
-            "chunk_count": len(unique_chunks),
-        }
+    RETRIEVAL_TOP_K = 4
 
     def _load_existing_intelligence_summary(self) -> str:
         """
@@ -159,7 +93,7 @@ class DocumentationGenerationAgent:
                     data = json.loads(path.read_text(encoding="utf-8"))
                     summaries.append(f"--- Existing Intelligence ({filename}) ---\n{json.dumps(data, indent=2)}")
                 except Exception as exc:
-                    logger.warning(f"Skipping unreadable report '{filename}': {exc}")
+                    self.logger.warning(f"Skipping unreadable report '{filename}': {exc}")
 
         return "\n\n".join(summaries)
 
@@ -225,6 +159,14 @@ class DocumentationGenerationAgent:
         lines.append("")
         return "\n".join(lines)
 
+    @staticmethod
+    def _write_csv(headers: List[str], rows: List[List[str]], csv_path: Path) -> None:
+        """Writes rows with headers to a UTF-8 CSV file."""
+        with open(csv_path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(headers)
+            writer.writerows(rows)
+
     def _write_risk_register_csv(self, report: GeneratedDocsReport, csv_path: Path) -> None:
         """Writes the validated risk register entries to a UTF-8 CSV file."""
         headers = [
@@ -240,23 +182,36 @@ class DocumentationGenerationAgent:
             "Contingency_Plan",
             "Source_Citation",
         ]
-        with open(csv_path, "w", encoding="utf-8", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(headers)
-            for r in report.risk_register:
-                writer.writerow([
-                    r.risk_id,
-                    r.risk_title,
-                    r.category,
-                    r.probability,
-                    r.impact,
-                    r.risk_score,
-                    r.owner,
-                    r.status,
-                    r.mitigation_plan,
-                    r.contingency_plan,
-                    r.source_citation,
-                ])
+        rows = [
+            [
+                r.risk_id, r.risk_title, r.category, r.probability, r.impact,
+                r.risk_score, r.owner, r.status, r.mitigation_plan,
+                r.contingency_plan, r.source_citation,
+            ]
+            for r in report.risk_register
+        ]
+        self._write_csv(headers, rows, csv_path)
+
+    def _write_action_items_csv(self, report: GeneratedDocsReport, csv_path: Path) -> None:
+        """Writes the validated structured action items to a UTF-8 CSV file."""
+        headers = [
+            "Action_ID",
+            "Action_Description",
+            "Owner",
+            "Target_Deadline",
+            "Priority",
+            "Status",
+            "Verification_Criteria",
+            "Source_Citation",
+        ]
+        rows = [
+            [
+                a.action_id, a.action_description, a.owner, a.target_deadline,
+                a.priority, a.status, a.verification_criteria, a.source_citation,
+            ]
+            for a in report.action_items
+        ]
+        self._write_csv(headers, rows, csv_path)
 
     def generate_docs(self, print_to_terminal: bool = True) -> GeneratedDocsReport:
         """
@@ -268,7 +223,7 @@ class DocumentationGenerationAgent:
         Returns:
             GeneratedDocsReport: Validated Pydantic documentation bundle.
         """
-        logger.info("Starting Formal Documentation Generation...")
+        self.logger.info("Starting Formal Documentation Generation...")
 
         retrieval = self._retrieve_grounded_context()
         context_block = retrieval["context_block"]
@@ -281,7 +236,7 @@ class DocumentationGenerationAgent:
             )
 
         existing_intel = self._load_existing_intelligence_summary()
-        logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
+        self.logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
 
         system_instruction = (
             "You are a Senior Technical Delivery Lead and Agile Documentation Architect. "
@@ -362,32 +317,20 @@ REQUIRED JSON SCHEMA STRUCTURE:
 Return ONLY valid JSON.
 """
 
-        raw_json = self.llm_client.generate_json(
-            prompt=user_prompt,
+        docs_report = self._generate_validated_report(
+            schema_cls=GeneratedDocsReport,
             system_instruction=system_instruction,
-            temperature=0.1,
+            user_prompt=user_prompt,
+            sources=sources,
         )
 
-        if not raw_json.get("source_citations"):
-            raw_json["source_citations"] = sources
-
-        docs_report = GeneratedDocsReport.model_validate(raw_json)
-
-        if self.save_reports:
-            self.reports_dir.mkdir(parents=True, exist_ok=True)
-
-            json_path = self.reports_dir / "generated_docs.json"
-            json_path.write_text(docs_report.model_dump_json(indent=2), encoding="utf-8")
-
+        if self._save_json_report(docs_report, "generated_docs.json"):
             md_path = self.reports_dir / "project_documentation.md"
             md_path.write_text(self._render_markdown(docs_report), encoding="utf-8")
 
-            csv_path = self.reports_dir / "risk_register.csv"
-            self._write_risk_register_csv(docs_report, csv_path)
-
-            logger.info(f"Documentation artifacts saved in: {self.reports_dir.resolve()}")
-        else:
-            logger.info("Report saving skipped (SAVE_REPORTS=false).")
+            self._write_risk_register_csv(docs_report, self.reports_dir / "risk_register.csv")
+            self._write_action_items_csv(docs_report, self.reports_dir / "action_items.csv")
+            self.logger.info(f"Documentation artifacts saved in: {self.reports_dir.resolve()}")
 
         if print_to_terminal:
             self.print_summary(docs_report)
@@ -429,7 +372,8 @@ Return ONLY valid JSON.
             )
 
         print("\n💾 Exported Deliverables:")
-        print("   • JSON Canonical:   reports/generated_docs.json")
-        print("   • Markdown Spec:    reports/project_documentation.md")
+        print("   • JSON Canonical:    reports/generated_docs.json")
+        print("   • Markdown Spec:     reports/project_documentation.md")
         print("   • CSV Risk Register: reports/risk_register.csv")
+        print("   • CSV Action Items:  reports/action_items.csv")
         print("=" * 76 + "\n")

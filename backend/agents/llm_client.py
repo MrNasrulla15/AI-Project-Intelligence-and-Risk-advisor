@@ -6,20 +6,21 @@ with automated model fallback, response sanitization, and environment-driven con
 
 import os
 import json
+import time
+import random
 import logging
 from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional
 from pathlib import Path
 import httpx
-from dotenv import load_dotenv
+
+from backend.config import ENV_PATH
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("LLMClient")
 
-# Find and load .env from project root
-_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(_ENV_PATH)
+_ENV_PATH = ENV_PATH
 
 
 def _clean_json_markdown(raw_text: str) -> str:
@@ -75,12 +76,15 @@ class GeminiClient(BaseLLMClient):
     Supports primary model execution with automatic fallback on 503/429 errors.
     """
 
+    DEFAULT_COOLDOWN_SECONDS = 300.0
+
     def __init__(
         self,
         api_key: Optional[str] = None,
         model_name: Optional[str] = None,
         fallback_model: Optional[str] = None,
-        timeout: float = 30.0,
+        timeout: float = 20.0,
+        cooldown_seconds: float = DEFAULT_COOLDOWN_SECONDS,
     ):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         if not self.api_key or self.api_key.startswith("your_"):
@@ -89,10 +93,28 @@ class GeminiClient(BaseLLMClient):
                 "Please configure a valid Google Gemini API key."
             )
 
-        self.model_name = model_name or os.getenv("MODEL_NAME", "gemini-3.1-flash-lite")
-        self.fallback_model = fallback_model or os.getenv("FALLBACK_MODEL", "gemini-3.5-flash-lite")
+        self.model_name = model_name or os.getenv("MODEL_NAME", "gemini-3.5-flash-lite")
+        self.fallback_model = fallback_model or os.getenv("FALLBACK_MODEL", "gemini-3.1-flash-lite")
         self.timeout = timeout
+        self.cooldown_seconds = cooldown_seconds
         self.base_url = "https://generativelanguage.googleapis.com/v1beta/models"
+        # Reuse TCP/TLS connections and remember failing models briefly across turns
+        self._http_client = httpx.Client(
+            timeout=httpx.Timeout(connect=5.0, read=self.timeout, write=10.0, pool=5.0)
+        )
+        self._model_cooldowns: Dict[str, float] = {}
+
+    def _get_ordered_models(self) -> list[str]:
+        """Orders configured models with non-cooled healthy models first."""
+        configured = []
+        for m in (self.model_name, self.fallback_model, "gemini-flash-lite-latest"):
+            if m and m not in configured:
+                configured.append(m)
+
+        now = time.monotonic()
+        healthy = [m for m in configured if self._model_cooldowns.get(m, 0.0) <= now]
+        cooled = [m for m in configured if self._model_cooldowns.get(m, 0.0) > now]
+        return healthy + cooled
 
     def _call_gemini(
         self,
@@ -101,7 +123,8 @@ class GeminiClient(BaseLLMClient):
         system_instruction: Optional[str] = None,
         temperature: float = 0.1,
     ) -> Dict[str, Any]:
-        url = f"{self.base_url}/{model}:generateContent?key={self.api_key}"
+        # Pass API key via header instead of query params so HTTP logs never expose secrets
+        url = f"{self.base_url}/{model}:generateContent"
 
         payload: Dict[str, Any] = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -116,12 +139,19 @@ class GeminiClient(BaseLLMClient):
                 "parts": [{"text": system_instruction}]
             }
 
-        headers = {"Content-Type": "application/json"}
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": self.api_key,
+        }
 
-        with httpx.Client(timeout=self.timeout) as client:
-            response = client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            data = response.json()
+        if self._http_client.is_closed:
+            self._http_client = httpx.Client(
+                timeout=httpx.Timeout(connect=5.0, read=self.timeout, write=10.0, pool=5.0)
+            )
+
+        response = self._http_client.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        data = response.json()
 
         candidates = data.get("candidates", [])
         if not candidates:
@@ -140,31 +170,52 @@ class GeminiClient(BaseLLMClient):
         system_instruction: Optional[str] = None,
         temperature: float = 0.1,
     ) -> Dict[str, Any]:
-        try:
-            return self._call_gemini(
-                model=self.model_name,
-                prompt=prompt,
-                system_instruction=system_instruction,
-                temperature=temperature,
-            )
-        except Exception as primary_error:
-            logger.warning(
-                f"Primary model '{self.model_name}' failed: {primary_error}. "
-                f"Attempting fallback to '{self.fallback_model}'..."
-            )
-            try:
-                return self._call_gemini(
-                    model=self.fallback_model,
-                    prompt=prompt,
-                    system_instruction=system_instruction,
-                    temperature=temperature,
-                )
-            except Exception as fallback_error:
-                logger.error(f"Fallback model '{self.fallback_model}' also failed: {fallback_error}")
-                raise RuntimeError(
-                    f"Gemini API failed on both primary ({self.model_name}) "
-                    f"and fallback ({self.fallback_model}): {fallback_error}"
-                ) from fallback_error
+        """Generates structured JSON with fast failover, cooldown memory, and backoff."""
+        models_to_try = self._get_ordered_models()
+
+        last_error: Optional[Exception] = None
+        for idx, model in enumerate(models_to_try):
+            has_backup = idx < len(models_to_try) - 1
+            # Fail over immediately when healthy backups exist; only retry on the final backup
+            max_attempts = 1 if has_backup else 2
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    result = self._call_gemini(
+                        model=model,
+                        prompt=prompt,
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                    )
+                    self._model_cooldowns.pop(model, None)
+                    return result
+                except Exception as exc:
+                    last_error = exc
+                    is_transient = (
+                        isinstance(exc, httpx.HTTPStatusError)
+                        and exc.response.status_code in {429, 500, 502, 503, 504}
+                    ) or isinstance(exc, httpx.TimeoutException)
+
+                    if is_transient:
+                        self._model_cooldowns[model] = time.monotonic() + self.cooldown_seconds
+
+                    if is_transient and attempt < max_attempts:
+                        delay = 0.8 + random.uniform(0.1, 0.4)
+                        logger.warning(
+                            f"Transient error on '{model}' (attempt {attempt}/{max_attempts}): {exc}. Retrying in {delay:.1f}s..."
+                        )
+                        time.sleep(delay)
+                        continue
+
+                    logger.warning(
+                        f"Model '{model}' unavailable ({exc}); switching model..."
+                        if has_backup
+                        else f"Model '{model}' failed: {exc}."
+                    )
+                    break
+
+        raise RuntimeError(
+            f"Gemini API failed across models {models_to_try}: {last_error}"
+        ) from last_error
 
 
 # Alias for backwards compatibility

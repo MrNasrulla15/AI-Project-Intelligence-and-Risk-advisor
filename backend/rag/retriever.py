@@ -8,8 +8,8 @@ Implements:
 """
 
 from typing import Dict, Any, List
-from rag.embedder import DocumentEmbedder
-from rag.vector_store import ProjectVectorStore
+from backend.rag.embedder import DocumentEmbedder
+from backend.rag.vector_store import ProjectVectorStore
 
 
 class DocumentRetriever:

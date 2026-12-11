@@ -4,17 +4,11 @@ Identifies active impediments, architectural consensus decisions, and action ite
 with assigned owners and verification criteria using grounded semantic retrieval.
 """
 
-import os
 import json
-import logging
-from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List
 from pydantic import BaseModel, Field
 
-from rag.retriever import DocumentRetriever
-from agents.llm_client import BaseLLMClient, get_llm_client
-
-logger = logging.getLogger("BlockerAgent")
+from backend.agents.base_agent import BaseProjectAgent
 
 
 # =====================================================================
@@ -61,7 +55,7 @@ class BlockerActionReport(BaseModel):
 # Blocker Identification Agent Implementation
 # =====================================================================
 
-class BlockerIdentificationAgent:
+class BlockerIdentificationAgent(BaseProjectAgent):
     """
     Identifies active delivery blockers, architectural decisions, and action items
     from meeting notes and project backlogs using grounded semantic retrieval.
@@ -73,80 +67,9 @@ class BlockerIdentificationAgent:
         "assigned action items commitments owners deadlines and sprint triage corrective tasks",
     ]
 
-    def __init__(
-        self,
-        retriever: DocumentRetriever,
-        llm_client: Optional[BaseLLMClient] = None,
-        reports_dir: Optional[str] = None,
-        save_reports: Optional[bool] = None,
-    ):
-        """
-        Initializes the Blocker Identification Agent.
-
-        Args:
-            retriever (DocumentRetriever): RAG retrieval pipeline connected to ChromaDB.
-            llm_client (BaseLLMClient, optional): LLM adapter satisfying BaseLLMClient.
-                                                  Defaults to factory `get_llm_client()`.
-            reports_dir (str, optional): Folder path where generated JSON reports are saved.
-                                         Defaults to REPORTS_DIR from .env or 'reports'.
-            save_reports (bool, optional): Whether to persist JSON to disk.
-                                          Defaults to SAVE_REPORTS from .env or True.
-        """
-        self.retriever = retriever
-        self.llm_client = llm_client or get_llm_client()
-        target_dir = reports_dir or os.getenv("REPORTS_DIR", "reports")
-        self.reports_dir = Path(target_dir)
-
-        if save_reports is not None:
-            self.save_reports = save_reports
-        else:
-            self.save_reports = os.getenv("SAVE_REPORTS", "true").lower() in ("true", "1", "yes")
-
-    def _retrieve_grounded_context(self) -> Dict[str, Any]:
-        """
-        Executes multi-query targeted retrieval against ChromaDB,
-        deduplicating chunks and assembling a cited context block.
-        """
-        unique_chunks: Dict[tuple, Dict[str, Any]] = {}
-        sources_seen = set()
-
-        for query in self.TARGETED_QUERIES:
-            result = self.retriever.retrieve(query=query, top_k=3, similarity_threshold=0.25)
-            for item in result.get("results", []):
-                meta = item.get("metadata", {})
-                source = meta.get("source_file", "unknown")
-                chunk_idx = meta.get("chunk_index", 0)
-                sources_seen.add(source)
-
-                key = (source, chunk_idx)
-                if key not in unique_chunks:
-                    unique_chunks[key] = {
-                        "source": source,
-                        "chunk_index": chunk_idx,
-                        "similarity": item.get("similarity", 0.0),
-                        "text": item.get("text", ""),
-                    }
-
-        # Build numbered citation context block
-        context_parts = []
-        for i, chunk in enumerate(unique_chunks.values(), start=1):
-            header = f"[Citation {i} | Source: {chunk['source']} | Chunk: {chunk['chunk_index']} | Score: {chunk['similarity']:.2f}]"
-            context_parts.append(f"{header}\n{chunk['text']}")
-
-        return {
-            "context_block": "\n\n".join(context_parts),
-            "sources": sorted(list(sources_seen)),
-            "chunk_count": len(unique_chunks),
-        }
-
     def identify_blockers(self, print_to_terminal: bool = True) -> BlockerActionReport:
         """
-        Runs the full blocker and action item identification pipeline:
-        1. Targeted multi-query context retrieval.
-        2. Prompt generation with grounded context.
-        3. LLM JSON generation.
-        4. Pydantic schema validation.
-        5. Report saving and terminal summary.
+        Runs the full blocker and action item identification pipeline and saves `blocker_report.json`.
 
         Args:
             print_to_terminal (bool): Whether to print executive summary to terminal.
@@ -154,9 +77,8 @@ class BlockerIdentificationAgent:
         Returns:
             BlockerActionReport: Validated Pydantic model with blockers, decisions, and action items.
         """
-        logger.info("Starting Blocker & Action Item Identification...")
+        self.logger.info("Starting Blocker & Action Item Identification...")
 
-        # 1. Retrieve grounded context
         retrieval = self._retrieve_grounded_context()
         context_block = retrieval["context_block"]
         sources = retrieval["sources"]
@@ -167,7 +89,7 @@ class BlockerIdentificationAgent:
                 "Ensure documents are ingested before running blocker analysis."
             )
 
-        logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
+        self.logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
 
         # 2. Prepare System & User Prompts
         system_instruction = (
@@ -234,31 +156,14 @@ REQUIRED JSON SCHEMA STRUCTURE:
 Return ONLY valid JSON.
 """
 
-        # 3. Call LLM
-        raw_json = self.llm_client.generate_json(
-            prompt=user_prompt,
+        blocker_report = self._generate_validated_report(
+            schema_cls=BlockerActionReport,
             system_instruction=system_instruction,
-            temperature=0.1,
+            user_prompt=user_prompt,
+            sources=sources,
         )
+        self._save_json_report(blocker_report, "blocker_report.json")
 
-        # Ensure source_citations are populated if LLM omitted them
-        if not raw_json.get("source_citations"):
-            raw_json["source_citations"] = sources
-
-        # 4. Validate with Pydantic
-        blocker_report = BlockerActionReport.model_validate(raw_json)
-
-        # 5. Save JSON report to disk if configured
-        if self.save_reports:
-            self.reports_dir.mkdir(parents=True, exist_ok=True)
-            output_file = self.reports_dir / "blocker_report.json"
-            with open(output_file, "w", encoding="utf-8") as f:
-                f.write(blocker_report.model_dump_json(indent=2))
-            logger.info(f"Blocker report saved to: {output_file.resolve()}")
-        else:
-            logger.info("Report saving skipped (SAVE_REPORTS=false).")
-
-        # 6. Display human-readable terminal summary if requested
         if print_to_terminal:
             self.print_summary(blocker_report)
 

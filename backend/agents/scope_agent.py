@@ -4,17 +4,11 @@ Extracts project scope, roadmap milestones, granular deliverables, and team owne
 from technical documentation using multi-query semantic retrieval and Pydantic validation.
 """
 
-import os
 import json
-import logging
-from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List
 from pydantic import BaseModel, Field
 
-from rag.retriever import DocumentRetriever
-from agents.llm_client import BaseLLMClient, get_llm_client
-
-logger = logging.getLogger("ScopeAgent")
+from backend.agents.base_agent import BaseProjectAgent
 
 
 # =====================================================================
@@ -48,8 +42,12 @@ class TeamRole(BaseModel):
 
 
 class ScopeReport(BaseModel):
-    project_name: str = Field(description="Official name or codename of the project")
-    executive_summary: str = Field(description="High-level summary of the modernization initiative")
+    project_name: str = Field(description="Short official name or codename of the project")
+    project_title: str = Field(
+        default="",
+        description="Full descriptive project title in one concise line (without repeating project_name)",
+    )
+    executive_summary: str = Field(description="High-level summary of the initiative")
     core_objectives: List[str] = Field(description="Measurable business and engineering objectives")
     scope_boundaries: ScopeBoundaries = Field(description="In-scope and out-of-scope technical boundaries")
     milestones: List[MilestoneItem] = Field(description="Chronological project milestones")
@@ -62,93 +60,22 @@ class ScopeReport(BaseModel):
 # Scope Extraction Agent Implementation
 # =====================================================================
 
-class ScopeExtractionAgent:
+class ScopeExtractionAgent(BaseProjectAgent):
     """
     Extracts project scope, deliverables, milestones, and team ownership
     from indexed project documentation using grounded semantic retrieval.
     """
 
     TARGETED_QUERIES = [
-        "Project Nexus executive summary high-level goals and business objectives",
+        "project name codename full title executive summary goals and business objectives",
         "in-scope technical deliverables and explicit out-of-scope boundaries",
-        "project schedule 8-week milestone roadmap delivery timelines and target dates",
+        "project milestone roadmap delivery timelines and target dates",
         "engineering team roles technical lead assignees and resource allocation",
     ]
 
-    def __init__(
-        self,
-        retriever: DocumentRetriever,
-        llm_client: Optional[BaseLLMClient] = None,
-        reports_dir: Optional[str] = None,
-        save_reports: Optional[bool] = None,
-    ):
-        """
-        Initializes the Scope Extraction Agent.
-
-        Args:
-            retriever (DocumentRetriever): RAG retrieval pipeline connected to ChromaDB.
-            llm_client (BaseLLMClient, optional): LLM client satisfying the BaseLLMClient interface.
-                                                  Defaults to factory `get_llm_client()`.
-            reports_dir (str, optional): Folder path where generated JSON reports are saved.
-                                         Defaults to REPORTS_DIR from .env or 'reports'.
-            save_reports (bool, optional): Whether to persist JSON to disk.
-                                          Defaults to SAVE_REPORTS from .env or True.
-        """
-        self.retriever = retriever
-        self.llm_client = llm_client or get_llm_client()
-        target_dir = reports_dir or os.getenv("REPORTS_DIR", "reports")
-        self.reports_dir = Path(target_dir)
-
-        if save_reports is not None:
-            self.save_reports = save_reports
-        else:
-            self.save_reports = os.getenv("SAVE_REPORTS", "true").lower() in ("true", "1", "yes")
-
-    def _retrieve_grounded_context(self) -> Dict[str, Any]:
-        """
-        Executes multi-query targeted retrieval against ChromaDB,
-        deduplicating chunks and assembling a cited context block.
-        """
-        unique_chunks: Dict[tuple, Dict[str, Any]] = {}
-        sources_seen = set()
-
-        for query in self.TARGETED_QUERIES:
-            result = self.retriever.retrieve(query=query, top_k=3, similarity_threshold=0.25)
-            for item in result.get("results", []):
-                meta = item.get("metadata", {})
-                source = meta.get("source_file", "unknown")
-                chunk_idx = meta.get("chunk_index", 0)
-                sources_seen.add(source)
-
-                key = (source, chunk_idx)
-                if key not in unique_chunks:
-                    unique_chunks[key] = {
-                        "source": source,
-                        "chunk_index": chunk_idx,
-                        "similarity": item.get("similarity", 0.0),
-                        "text": item.get("text", ""),
-                    }
-
-        # Build numbered citation context block
-        context_parts = []
-        for i, chunk in enumerate(unique_chunks.values(), start=1):
-            header = f"[Citation {i} | Source: {chunk['source']} | Chunk: {chunk['chunk_index']} | Score: {chunk['similarity']:.2f}]"
-            context_parts.append(f"{header}\n{chunk['text']}")
-
-        return {
-            "context_block": "\n\n".join(context_parts),
-            "sources": sorted(list(sources_seen)),
-            "chunk_count": len(unique_chunks),
-        }
-
     def extract_scope(self, print_to_terminal: bool = True) -> ScopeReport:
         """
-        Runs the full scope extraction pipeline:
-        1. Targeted multi-query context retrieval.
-        2. Prompt generation with grounded context.
-        3. LLM JSON generation.
-        4. Pydantic schema validation.
-        5. Report saving and terminal summary.
+        Runs the full scope extraction pipeline and saves `scope_report.json`.
 
         Args:
             print_to_terminal (bool): Whether to print executive summary to terminal.
@@ -156,9 +83,8 @@ class ScopeExtractionAgent:
         Returns:
             ScopeReport: Validated Pydantic model with extracted project scope data.
         """
-        logger.info("Starting Scope & Deliverable Extraction...")
+        self.logger.info("Starting Scope & Deliverable Extraction...")
 
-        # 1. Retrieve grounded context
         retrieval = self._retrieve_grounded_context()
         context_block = retrieval["context_block"]
         sources = retrieval["sources"]
@@ -169,7 +95,7 @@ class ScopeExtractionAgent:
                 "Ensure documents are ingested before running scope analysis."
             )
 
-        logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
+        self.logger.info(f"Retrieved {retrieval['chunk_count']} unique chunks across sources: {sources}")
 
         # 2. Prepare System & User Prompts
         system_instruction = (
@@ -191,14 +117,16 @@ GROUNDED DOCUMENTATION CONTEXT:
 ======================================================================
 
 EXTRACTION REQUIREMENTS:
-1. Extract ALL identified project milestones and sprint phases mentioned in the context.
-2. Extract 8 to 15 key deliverables across all core modules (Auth, Database, Core APIs, Integrations, Testing), specifying their module, owner, deadline, priority, and status.
-3. Extract all team members identified in the text with their roles and responsibilities.
-4. Extract explicit in-scope items and out-of-scope boundaries.
+1. Extract the short `project_name` (or codename) and the full one-line `project_title` explicitly stated in the documents (without repeating `project_name` inside `project_title`).
+2. Extract ALL identified project milestones and sprint phases mentioned in the context.
+3. Extract 8 to 15 key deliverables across all core modules/workstreams mentioned, specifying their module, owner, deadline, priority, and status.
+4. Extract all team members identified in the text with their roles and responsibilities.
+5. Extract explicit in-scope items and out-of-scope boundaries.
 
 REQUIRED JSON SCHEMA STRUCTURE:
 {{
   "project_name": "string",
+  "project_title": "string",
   "executive_summary": "string",
   "core_objectives": ["string", ...],
   "scope_boundaries": {{
@@ -235,31 +163,14 @@ REQUIRED JSON SCHEMA STRUCTURE:
 Return ONLY valid JSON.
 """
 
-        # 3. Call LLM
-        raw_json = self.llm_client.generate_json(
-            prompt=user_prompt,
+        scope_report = self._generate_validated_report(
+            schema_cls=ScopeReport,
             system_instruction=system_instruction,
-            temperature=0.1,
+            user_prompt=user_prompt,
+            sources=sources,
         )
+        self._save_json_report(scope_report, "scope_report.json")
 
-        # Ensure source_citations are populated if LLM omitted them
-        if not raw_json.get("source_citations"):
-            raw_json["source_citations"] = sources
-
-        # 4. Validate with Pydantic
-        scope_report = ScopeReport.model_validate(raw_json)
-
-        # 5. Save JSON report to disk if configured
-        if self.save_reports:
-            self.reports_dir.mkdir(parents=True, exist_ok=True)
-            output_file = self.reports_dir / "scope_report.json"
-            with open(output_file, "w", encoding="utf-8") as f:
-                f.write(scope_report.model_dump_json(indent=2))
-            logger.info(f"Scope report saved to: {output_file.resolve()}")
-        else:
-            logger.info("Report saving skipped (SAVE_REPORTS=false).")
-
-        # 6. Display human-readable terminal summary if requested
         if print_to_terminal:
             self.print_summary(scope_report)
 
@@ -270,6 +181,8 @@ Return ONLY valid JSON.
         print("\n" + "=" * 76)
         print(f"📋 PROJECT SCOPE & DELIVERABLE INTELLIGENCE REPORT")
         print(f"   Project: {report.project_name}")
+        if report.project_title:
+            print(f"   Title:   {report.project_title}")
         print("=" * 76)
 
         print("\n📌 EXECUTIVE SUMMARY:")

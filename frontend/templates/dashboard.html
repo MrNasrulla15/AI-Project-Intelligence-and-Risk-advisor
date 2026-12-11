@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjectMind - AI Project Intelligence & Risk Advisor</title>
+  <link rel="icon" type="image/png" href="/static/projectmind-icon.png?v=2" />
+  <style>
+    :root {
+      --navy-950: #0a1426;
+      --navy-900: #0f1d34;
+      --navy-800: #172845;
+      --navy-700: #1f355b;
+      --canvas: #f4f7fb;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --healthy: #10b981;
+      --healthy-soft: #ecfdf5;
+      --healthy-text: #047857;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --warning-text: #b45309;
+      --critical: #ef4444;
+      --critical-soft: #fef2f2;
+      --critical-text: #b91c1c;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Left Navy Sidebar */
+    .sidebar {
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      padding: 2px 4px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+    .brand-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .brand-img {
+      width: 100%;
+      max-width: 184px;
+      height: auto;
+      display: block;
+    }
+    .brand-sub { font-size: 0.7rem; color: #94a3b8; text-align: center; letter-spacing: 0.02em; }
+
+    .nav-label {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #64748b; padding: 0 10px; margin-bottom: 8px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      width: 100%; border: none; background: transparent; color: #cbd5e1;
+      text-align: left; padding: 10px 12px; border-radius: 9px; font-size: 0.86rem;
+      font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .nav-btn.active { background: var(--navy-700); color: #fff; font-weight: 600; }
+
+    .sidebar-footer {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .sidebar-footer strong { display: block; color: #fff; font-size: 0.82rem; margin-bottom: 2px; }
+    .sidebar-footer span { font-size: 0.72rem; color: #94a3b8; }
+
+    /* Right Workspace */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+
+    /* Top Search Bar */
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+    .search-box {
+      flex: 1; max-width: 540px; position: relative; display: flex; align-items: center;
+    }
+    .search-box input {
+      width: 100%; padding: 8px 14px 8px 34px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fafc;
+      font-size: 0.84rem; color: var(--text);
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .search-icon { position: absolute; left: 11px; color: var(--muted); font-size: 0.85rem; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .doc-pill {
+      font-size: 0.78rem; padding: 5px 11px; border-radius: 999px;
+      background: #f1f5f9; border: 1px solid var(--border); color: var(--muted);
+    }
+    .doc-pill strong { color: var(--text); }
+    .avatar {
+      width: 33px; height: 33px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.78rem;
+      display: grid; place-items: center;
+    }
+
+    /* Full-Width Workspace Container */
+    .content-grid {
+      display: block;
+      padding: 20px 26px 36px;
+    }
+
+    /* Header Title Strip */
+    .page-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+    }
+    .breadcrumb { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 1.42rem; font-weight: 700; letter-spacing: -0.02em; }
+    .meta-row { font-size: 0.78rem; color: var(--muted); margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .actions-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    button, .btn-link {
+      cursor: pointer; border-radius: 8px; padding: 8px 14px;
+      font-size: 0.84rem; font-weight: 500; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    button:hover, .btn-link:hover { background: #f8fafc; border-color: #cbd5e1; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger-ghost {
+      padding: 5px 10px; font-size: 0.76rem; color: var(--critical-text);
+      border-color: #fecaca; background: #fff;
+    }
+    .btn-danger-ghost:hover { background: var(--critical-soft); border-color: var(--critical); }
+
+    /* Toast & Stale Insights Banner */
+    #toast {
+      display: none; margin-bottom: 14px; padding: 11px 15px; border-radius: 10px;
+      font-size: 0.85rem; border: 1px solid var(--primary); background: var(--primary-soft); color: var(--text);
+    }
+    .stale-banner {
+      display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
+      font-size: 0.84rem; border: 1px solid #fde68a; background: var(--warning-soft);
+      color: var(--warning-text); align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .stale-banner.show { display: flex; }
+
+    /* Filter Pills & Table Scroll */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
+    }
+    .filter-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .copy-btn {
+      padding: 2px 8px; font-size: 0.7rem; border-radius: 6px;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+    }
+    .copy-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.94rem; font-weight: 600; color: var(--text); }
+    .link-btn {
+      border: none; background: transparent; color: var(--primary);
+      font-size: 0.78rem; padding: 0; font-weight: 500; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; background: transparent; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 600;
+      padding: 2px 9px; border-radius: 999px; letter-spacing: 0.01em;
+    }
+    .badge-healthy { background: var(--healthy-soft); color: var(--healthy-text); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning-text); }
+    .badge-critical { background: var(--critical-soft); color: var(--critical-text); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+
+    /* 4 KPI Cards */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .kpi-card:hover { border-color: #93c5fd; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; line-height: 1.15; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .kpi-bar { height: 5px; background: #e2e8f0; border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .kpi-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Middle 3 Analytics Cards */
+    .mid-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 16px;
+    }
+    .insight-row {
+      border-left: 3px solid var(--primary); padding: 6px 10px;
+      background: #f8fafc; border-radius: 0 8px 8px 0; font-size: 0.8rem; color: #334155;
+    }
+    .insight-row.warn { border-left-color: var(--warning); }
+    .insight-row.crit { border-left-color: var(--critical); }
+    .insight-row.good { border-left-color: var(--healthy); }
+
+    .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 12px; padding-top: 6px; }
+    .radar-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .radar-svg { flex: 0 0 240px; max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .radar-dims { flex: 1; min-width: 180px; }
+    .legend { display: flex; flex-direction: column; gap: 7px; font-size: 0.8rem; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+
+    /* Bottom 2 Cards */
+    .bot-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+    .issue-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .issue-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .source-chip {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
+      background: #f8fafc; border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+
+    .milestone-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .milestone-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Views */
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
+    /* Side-by-side Sub-Tab Pill Bar */
+    .subtabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 14px; padding: 6px; border-radius: 10px;
+      background: #e9eff7; border: 1px solid var(--border);
+    }
+    .subtab-btn {
+      flex: 1; min-width: 140px; justify-content: center;
+      border: 1px solid transparent; border-radius: 8px; padding: 8px 12px;
+      background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 600;
+    }
+    .subtab-btn:hover { background: rgba(255, 255, 255, 0.7); color: var(--text); border-color: transparent; }
+    .subtab-btn.active {
+      background: #fff; color: var(--primary);
+      border-color: #cbd5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .count-pill {
+      font-size: 0.72rem; padding: 1px 7px; border-radius: 999px;
+      background: #e2e8f0; color: #334155; font-weight: 700;
+    }
+    .subtab-btn.active .count-pill { background: var(--primary-soft); color: var(--primary); }
+    .subpane { display: none; }
+    .subpane.active { display: block; }
+
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .detail-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #fff;
+    }
+    .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .detail-title { font-weight: 600; font-size: 0.94rem; }
+    .detail-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .detail-body { font-size: 0.84rem; color: #334155; }
+
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    ul.clean { padding-left: 18px; font-size: 0.84rem; color: #334155; display: flex; flex-direction: column; gap: 5px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; font-weight: 600; background: #f8fafc; }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1; border-radius: var(--radius);
+      padding: 30px; text-align: center; background: #f8fafc; margin-bottom: 16px;
+    }
+    .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* Dedicated AI Project Assistant Workspace */
+    .chat-panel {
+      height: calc(100vh - 205px); min-height: 480px; max-height: 760px;
+      display: flex; flex-direction: column;
+    }
+    .chat-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .chat-body {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      padding: 16px 6px;
+    }
+    .msg {
+      padding: 12px 15px; border-radius: 12px; font-size: 0.87rem;
+      max-width: 78%; line-height: 1.55;
+    }
+    .msg-text { white-space: pre-wrap; }
+    .msg-bot { background: #f1f5f9; color: var(--text); align-self: flex-start; }
+    .msg-user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chips-wrap {
+      padding: 10px 0 8px; border-top: 1px solid var(--border);
+    }
+    .chips-label {
+      font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 7px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip-btn {
+      text-align: left; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
+      background: #f8fafc; border: 1px solid var(--border); color: #334155; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .cite-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .cite-pill {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
+      background: #e0f2fe; color: #0369a1;
+    }
+    .chat-foot { padding-top: 8px; }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input {
+      flex: 1; border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 14px; font-size: 0.88rem; color: var(--text);
+    }
+    .chat-form input:focus { outline: none; border-color: var(--primary); }
+    .chat-note { font-size: 0.72rem; color: var(--muted); margin-top: 7px; }
+
+    .empty { text-align: center; color: var(--muted); padding: 20px; font-size: 0.86rem; }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .bot-grid, .split-2 { grid-template-columns: 1fr; }
+      .msg { max-width: 94%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-card">
+          <img class="brand-img" src="/static/projectmind-logo.png" alt="ProjectMind — RiskAdvisor" />
+        </div>
+        <div class="brand-sub">Project Intelligence &amp; Risk Advisor</div>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="overview" onclick="switchView('overview', this)">🏠 Overview</button>
+        <button class="nav-btn" data-view="scope" onclick="switchView('scope', this)">📋 Scope & Deliverables</button>
+        <button class="nav-btn" data-view="risks" onclick="switchView('risks', this)">🛡️ Risks & Forecasts</button>
+        <button class="nav-btn" data-view="blockers" onclick="switchView('blockers', this)">🛑 Blockers & Actions</button>
+        <button class="nav-btn" data-view="docs" onclick="switchView('docs', this)">📄 Generated Documents</button>
+        <button class="nav-btn" data-view="upload" onclick="switchView('upload', this)">🗄️ Knowledge Base</button>
+        <button class="nav-btn" data-view="assistant" onclick="switchView('assistant', this)">✨ AI Project Assistant</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Spot Risks Early.</strong>
+        <span>Ship Projects on Time.</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <form class="search-box" onsubmit="handleTopSearch(event)">
+          <span class="search-icon">🔍</span>
+          <input id="topSearchInput" type="text" placeholder="Search within your project or press Enter to ask AI..." />
+        </form>
+        <div class="topbar-right">
+          <span class="doc-pill">Documents: <strong id="topDocCount">0</strong></span>
+          <div class="avatar" title="Shaik Mohammad Nasrulla">SN</div>
+        </div>
+      </header>
+
+      <div class="content-grid">
+        <div>
+          <!-- Page Hero Header -->
+          <div class="page-head">
+            <div>
+              <div class="breadcrumb">Projects &gt; <span id="breadcrumbView">Project Overview</span></div>
+              <div class="title-row">
+                <h1 id="projectHeading">AI Project Intelligence & Risk Advisor</h1>
+                <span id="projectStateBadge" class="badge badge-healthy">● Active</span>
+              </div>
+              <div class="meta-row">
+                <span id="lastAnalyzedLabel">Last Analyzed: Not yet run</span>
+                <span id="docCoverageLabel">0 documents ready</span>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button id="btnAnalyze" class="btn-primary" onclick="runAnalysis()">▶ Run Analysis</button>
+              <button onclick="switchViewByName('upload')">☁️ Upload Documents</button>
+            </div>
+          </div>
+
+          <div id="toast"></div>
+          <div id="staleBanner" class="stale-banner">
+            <span>⚠️ Project documents changed. Click <strong>Run Analysis</strong> to refresh health score, risks, and insights.</span>
+            <button class="btn-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="runAnalysis()">▶ Re-run Analysis</button>
+          </div>
+
+          <!-- VIEW 1: OVERVIEW -->
+          <div id="view-overview" class="view-pane active">
+            <!-- 4 KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card" onclick="switchViewByName('overview')">
+                <div class="kpi-top">
+                  <span class="kpi-label">Project Health</span>
+                  <span id="kpiHealthBadge" class="badge badge-info">--</span>
+                </div>
+                <div class="kpi-val"><span id="kpiHealthScore">--</span> <span style="font-size:0.9rem; font-weight:500; color:var(--muted);">/ 100</span></div>
+                <div class="kpi-bar"><div id="kpiHealthBar" class="kpi-bar-fill" style="width:0%; background:var(--primary);"></div></div>
+                <div id="kpiHealthSub" class="kpi-sub">Run analysis to score dimensions</div>
+              </div>
+
+              <div class="kpi-card" onclick="switchViewByName('risks')">
+                <div class="kpi-top">
+                  <span class="kpi-label">Critical Risks</span>
+                  <span class="badge badge-critical">Severity</span>
+                </div>
+                <div class="kpi-val" id="kpiCriticalCount">--</div>
+                <div id="kpiCriticalSub" class="kpi-sub">Across project artifacts</div>
+              </div>
+
+              <div class="kpi-card" onclick="switchViewByName('blockers')">
+                <div class="kpi-top">
+                  <span class="kpi-label">Open Blockers</span>
+                  <span class="badge badge-warning">Triage</span>
+                </div>
+                <div class="kpi-val" id="kpiBlockerCount">--</div>
+                <div id="kpiBlockerSub" class="kpi-sub">Active & triaged impediments</div>
+              </div>
+
+              <div class="kpi-card" onclick="switchViewByName('risks')">
+                <div class="kpi-top">
+                  <span class="kpi-label">Schedule Variance</span>
+                  <span id="kpiVelocityBadge" class="badge badge-info">Forecast</span>
+                </div>
+                <div class="kpi-val" id="kpiVariance">--</div>
+                <div id="kpiVarianceSub" class="kpi-sub">Sprint velocity alignment</div>
+              </div>
+            </div>
+
+            <!-- Middle 3 Analytics Cards -->
+            <div class="mid-grid">
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Health Dimensions & Velocity</span>
+                  <button class="link-btn" onclick="switchViewByName('risks')">View Details →</button>
+                </div>
+                <div id="dimensionChartBox"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Key Insights</span>
+                  <button class="link-btn" onclick="refreshHealth()">↻ Refresh</button>
+                </div>
+                <div id="keyInsightsBox" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Risk Distribution</span>
+                </div>
+                <div id="riskDonutBox"></div>
+              </div>
+            </div>
+
+            <!-- Bottom 2 Cards -->
+            <div class="bot-grid">
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Top Priority Issues</span>
+                  <button class="link-btn" onclick="switchViewByName('risks')">View All →</button>
+                </div>
+                <div id="priorityIssuesBox"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Project Milestones</span>
+                  <button class="link-btn" onclick="switchViewByName('scope')">View Scope →</button>
+                </div>
+                <div id="milestonesBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: RISKS & FORECASTS -->
+          <div id="view-risks" class="view-pane"></div>
+
+          <!-- VIEW 3: BLOCKERS & ACTIONS -->
+          <div id="view-blockers" class="view-pane"></div>
+
+          <!-- VIEW 4: SCOPE & DELIVERABLES -->
+          <div id="view-scope" class="view-pane"></div>
+
+          <!-- VIEW 5: GENERATED DOCUMENTS -->
+          <div id="view-docs" class="view-pane"></div>
+
+          <!-- VIEW 6: KNOWLEDGE BASE (UPLOAD & DOCUMENTS) -->
+          <div id="view-upload" class="view-pane">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-head">
+                <span class="card-title">Upload Project Artifacts</span>
+                <span class="badge badge-info">PDF • DOCX • CSV • TXT</span>
+              </div>
+              <div id="dropzone" class="dropzone">
+                <p style="font-weight:600; margin-bottom:4px;">Drag & drop project documents here</p>
+                <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+                  Proposals, sprint reports, meeting notes, and task backlogs are automatically validated and added for AI analysis.
+                </p>
+                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.csv,.txt" style="display:none;" onchange="uploadFiles(this.files)" />
+                <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Select Files to Upload</button>
+              </div>
+              <div id="uploadLog"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <span class="card-title">Active Project Document Library</span>
+                <button class="btn-danger-ghost" onclick="clearWorkspace()" title="Clear all uploaded documents, vector chunks, and cached reports">🗑 Clear Workspace</button>
+              </div>
+              <div id="docLibraryBox" class="item-list"></div>
+            </div>
+          </div>
+
+          <!-- VIEW 7: AI PROJECT ASSISTANT -->
+          <div id="view-assistant" class="view-pane">
+            <div class="card chat-panel">
+              <div class="chat-head">
+                <div>
+                  <div class="card-title">✨ AI Project Assistant</div>
+                  <div style="font-size:0.78rem; color:var(--muted);">Multi-turn RAG Q&amp;A grounded strictly in your indexed project documents &amp; reports</div>
+                </div>
+                <button style="padding:6px 12px; font-size:0.78rem;" onclick="clearChat()">🗑 Clear Chat</button>
+              </div>
+
+              <div id="chatMessages" class="chat-body">
+                <div class="msg msg-bot">
+                  Hello! I'm your AI project assistant. Ask me anything about your project health score, risks, active blockers, sprint velocity, deliverables, or action items.
+                </div>
+              </div>
+
+              <div class="chips-wrap" id="quickChipsWrap">
+                <div class="chips-label">Quick Project Prompts</div>
+                <div class="chips" id="quickChips">
+                  <button class="chip-btn" onclick="quickAsk('Are we on track for delivery?')">Are we on track for delivery?</button>
+                  <button class="chip-btn" onclick="quickAsk('What are the biggest critical and high risks?')">Biggest critical &amp; high risks</button>
+                  <button class="chip-btn" onclick="quickAsk('Show open blockers, owners, and mitigation plans')">Open blockers &amp; owners</button>
+                  <button class="chip-btn" onclick="quickAsk('List priority action items with deadlines')">Priority action items &amp; deadlines</button>
+                  <button class="chip-btn" onclick="quickAsk('Summarize sprint velocity and schedule slippage')">Sprint velocity &amp; schedule slippage</button>
+                  <button class="chip-btn" onclick="quickAsk('Summarize project scope, modules, and key deliverables')">Scope, modules &amp; deliverables</button>
+                </div>
+              </div>
+
+              <div class="chat-foot">
+                <form class="chat-form" onsubmit="submitChat(event)">
+                  <input id="chatInput" type="text" placeholder="Ask about health score, Sprint velocity, blockers, risks, or action items..." autocomplete="off" />
+                  <button type="submit" id="btnSendChat" class="btn-primary" style="padding:10px 18px;">Send ➤</button>
+                </form>
+                <div class="chat-note">ⓘ Responses are strictly grounded in uploaded project documents and multi-agent reports with citations.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VIEW_TITLES = {
+      overview: "Project Overview",
+      risks: "Risks & Delivery Forecasts",
+      blockers: "Blockers & Action Items",
+      scope: "Scope & Deliverables",
+      docs: "Generated Documents",
+      upload: "Document Library & Upload",
+      assistant: "AI Project Assistant",
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.style.display = "block";
+      el.style.borderColor = isError ? "var(--critical)" : "var(--primary)";
+      el.style.background = isError ? "var(--critical-soft)" : "var(--primary-soft)";
+      el.style.color = isError ? "var(--critical-text)" : "var(--text)";
+      el.textContent = msg;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 5000);
+    }
+
+    function badgeClass(level) {
+      const v = String(level || "").toLowerCase();
+      if (v.includes("healthy") || v.includes("low") || v.includes("completed") || v.includes("resolved")) return "badge-healthy";
+      if (v.includes("critical")) return "badge-critical";
+      if (v.includes("high")) return "badge-critical";
+      if (v.includes("at risk") || v.includes("medium") || v.includes("moderate") || v.includes("triaged") || v.includes("pending")) return "badge-warning";
+      return "badge-info";
+    }
+
+    function colorForBand(status) {
+      const v = String(status || "").toLowerCase();
+      if (v === "healthy") return "var(--healthy)";
+      if (v === "at risk") return "var(--warning)";
+      if (v === "critical") return "var(--critical)";
+      return "var(--primary)";
+    }
+
+    function switchView(name, btn) {
+      if (!document.getElementById("view-" + name)) return;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view-pane").forEach(v => v.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("view-" + name).classList.add("active");
+      document.getElementById("breadcrumbView").textContent = VIEW_TITLES[name] || "Overview";
+      if (window.location.hash !== "#" + name) {
+        history.replaceState(null, "", "#" + name);
+      }
+    }
+
+    function switchViewByName(name) {
+      const btn = document.querySelector(`.nav-btn[data-view="${name}"]`);
+      switchView(name, btn);
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch("/api/dashboard");
+        const data = await res.json();
+        renderHeader(data.status, data.scope);
+        renderOverview(data);
+        renderRisksView(data.risk);
+        renderBlockersView(data.blocker);
+        renderScopeView(data.scope);
+        renderDocsView(data.docs);
+        renderKnowledgeBase(data.status);
+      } catch (err) {
+        showToast("Failed to load dashboard data: " + err.message, true);
+      }
+    }
+
+    function renderHeader(status, scope) {
+      const headingEl = document.getElementById("projectHeading");
+      if (scope && scope.project_name) {
+        const name = scope.project_name.trim();
+        const title = (scope.project_title || "").trim();
+        if (title && title.toLowerCase() !== name.toLowerCase() && !title.toLowerCase().startsWith(name.toLowerCase())) {
+          headingEl.textContent = `${name} — ${title}`;
+        } else if (title) {
+          headingEl.textContent = title;
+        } else {
+          headingEl.textContent = name;
+        }
+      } else {
+        headingEl.textContent = "AI Project Intelligence & Risk Advisor";
+      }
+      if (!status) return;
+      document.getElementById("topDocCount").textContent = status.document_count;
+      document.getElementById("docCoverageLabel").textContent = `${status.document_count} source document(s) ready`;
+      document.getElementById("lastAnalyzedLabel").textContent = status.last_analyzed
+        ? `Last Analyzed: ${status.last_analyzed}`
+        : "Last Analyzed: Pending";
+      const stBadge = document.getElementById("projectStateBadge");
+      if (status.is_ready) {
+        stBadge.className = "badge badge-healthy";
+        stBadge.textContent = "● Active";
+      } else {
+        stBadge.className = "badge badge-warning";
+        stBadge.textContent = "● Awaiting Upload";
+      }
+    }
+
+    function renderOverview(data) {
+      const { health, risk, blocker, scope } = data;
+
+      // KPI 1: Health
+      const scoreEl = document.getElementById("kpiHealthScore");
+      const badgeEl = document.getElementById("kpiHealthBadge");
+      const barEl = document.getElementById("kpiHealthBar");
+      const subEl = document.getElementById("kpiHealthSub");
+      if (health) {
+        scoreEl.textContent = health.overall_score.toFixed(1);
+        badgeEl.className = "badge " + badgeClass(health.health_status);
+        badgeEl.textContent = health.health_status;
+        barEl.style.width = `${Math.min(100, Math.max(0, health.overall_score))}%`;
+        barEl.style.background = colorForBand(health.health_status);
+        subEl.textContent = health.dimensions.map(d => `${d.dimension.split(" ")[0]} ${d.percentage.toFixed(0)}%`).join(" • ");
+      }
+
+      // KPI 2: Critical Risks
+      if (risk && risk.identified_risks) {
+        const crit = risk.identified_risks.filter(r => r.severity.toLowerCase() === "critical").length;
+        document.getElementById("kpiCriticalCount").textContent = crit;
+        document.getElementById("kpiCriticalSub").textContent =
+          `${risk.identified_risks.length} total identified risks`;
+      }
+
+      // KPI 3: Open Blockers
+      if (blocker && blocker.active_blockers) {
+        const openCount = blocker.active_blockers.filter(b => b.status.toLowerCase() !== "resolved").length;
+        document.getElementById("kpiBlockerCount").textContent = openCount;
+        document.getElementById("kpiBlockerSub").textContent =
+          `${blocker.action_items.length} action items tracked`;
+      }
+
+      // KPI 4: Schedule Variance
+      if (risk && risk.delivery_forecast) {
+        const vf = risk.delivery_forecast;
+        document.getElementById("kpiVariance").textContent =
+          vf.schedule_variance_days > 0 ? `+${vf.schedule_variance_days} days` : "On Track";
+        document.getElementById("kpiVariance").style.color =
+          vf.schedule_variance_days > 0 ? "var(--critical-text)" : "var(--healthy-text)";
+        document.getElementById("kpiVarianceSub").textContent =
+          `Velocity: ${vf.actual_velocity}/${vf.planned_velocity} pts (-${vf.velocity_deficit_percentage.toFixed(0)}%)`;
+        const vBadge = document.getElementById("kpiVelocityBadge");
+        vBadge.className = "badge " + (vf.schedule_variance_days > 0 ? "badge-critical" : "badge-healthy");
+        vBadge.textContent = vf.current_sprint;
+      }
+
+      // Mid Card 1: Health Dimensions & Velocity Radar + Dimension Breakdown (no velocity bar)
+      const dimBox = document.getElementById("dimensionChartBox");
+      if (!health) {
+        dimBox.innerHTML = `<div class="empty">Run analysis to view dimension breakdown.</div>`;
+      } else {
+        const findDimPct = (prefix) => {
+          const match = (health.dimensions || []).find(d => d.dimension.toLowerCase().startsWith(prefix));
+          return match ? Math.min(100, Math.max(0, match.percentage)) : 0;
+        };
+        const findDimColor = (prefix) => {
+          const match = (health.dimensions || []).find(d => d.dimension.toLowerCase().startsWith(prefix));
+          return match ? colorForBand(match.status) : "var(--primary)";
+        };
+
+        const vf = risk && risk.delivery_forecast ? risk.delivery_forecast : null;
+        const velPct = vf && vf.planned_velocity ? Math.min(100, Math.max(0, Math.round((vf.actual_velocity / vf.planned_velocity) * 100))) : 0;
+        const velColor = velPct >= 80 ? "var(--healthy)" : (velPct >= 50 ? "var(--warning)" : "var(--critical)");
+
+        const axes = [
+          { label: "Scope", pct: Math.round(findDimPct("scope")), color: findDimColor("scope"), angle: -Math.PI / 2, anchor: "middle", lx: 150, ly: 17, py: 30 },
+          { label: "Velocity", pct: velPct, color: velColor, angle: 0, anchor: "start", lx: 226, ly: 106, py: 119 },
+          { label: "Blockers", pct: Math.round(findDimPct("blocker")), color: findDimColor("blocker"), angle: Math.PI / 2, anchor: "middle", lx: 150, ly: 196, py: 209 },
+          { label: "Timeline", pct: Math.round(findDimPct("timeline")), color: findDimColor("timeline"), angle: Math.PI, anchor: "end", lx: 74, ly: 106, py: 119 },
+        ];
+
+        const cx = 150, cy = 110, R = 68;
+        const ptAt = (angle, ratio) => [
+          (cx + R * ratio * Math.cos(angle)).toFixed(1),
+          (cy + R * ratio * Math.sin(angle)).toFixed(1),
+        ];
+
+        const gridRings = [0.25, 0.5, 0.75, 1.0].map(ratio => {
+          const pts = axes.map(a => ptAt(a.angle, ratio).join(",")).join(" ");
+          return `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+        }).join("");
+
+        const spokeLines = axes.map(a => {
+          const [tx, ty] = ptAt(a.angle, 1.0);
+          return `<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />`;
+        }).join("");
+
+        const dataPts = axes.map(a => ptAt(a.angle, a.pct / 100).join(",")).join(" ");
+        const dotsSvg = axes.map(a => {
+          const [vx, vy] = ptAt(a.angle, a.pct / 100);
+          return `<circle cx="${vx}" cy="${vy}" r="4.2" fill="${a.color}" stroke="#fff" stroke-width="1.5" />`;
+        }).join("");
+
+        const labelsSvg = axes.map(a => `
+          <text x="${a.lx}" y="${a.ly}" text-anchor="${a.anchor}" font-size="10.5" font-weight="600" fill="#334155">${a.label}</text>
+          <text x="${a.lx}" y="${a.py}" text-anchor="${a.anchor}" font-size="10" font-weight="700" fill="#64748b">${a.pct}%</text>
+        `).join("");
+
+        const radarSvg = `
+          <svg id="healthRadarChart" class="radar-svg" viewBox="0 0 300 220" role="img" aria-label="Health Dimensions and Velocity Radar Chart">
+            ${gridRings}
+            ${spokeLines}
+            <polygon points="${dataPts}" fill="rgba(37, 99, 235, 0.20)" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" />
+            ${dotsSvg}
+            ${labelsSvg}
+          </svg>
+        `;
+
+        const rows = health.dimensions.map(d => `
+          <div style="margin-bottom:11px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px; gap:6px;">
+              <span style="font-weight:600;">${escapeHtml(d.dimension)}</span>
+              <span style="color:var(--muted); white-space:nowrap;">${d.earned_score.toFixed(1)}/${d.max_score.toFixed(0)} (${d.percentage.toFixed(0)}%)</span>
+            </div>
+            <div class="kpi-bar" style="height:7px; margin-top:0;">
+              <div class="kpi-bar-fill" style="width:${d.percentage}%; background:${colorForBand(d.status)};"></div>
+            </div>
+          </div>
+        `).join("");
+
+        dimBox.innerHTML = `
+          <div class="radar-wrap">
+            ${radarSvg}
+            <div class="radar-dims">${rows}</div>
+          </div>
+        `;
+      }
+
+      // Mid Card 2: Key Insights
+      const insightsBox = document.getElementById("keyInsightsBox");
+      const insights = [];
+      if (health && health.dimensions) {
+        health.dimensions.forEach(d => {
+          const cls = d.status === "Critical" ? "crit" : (d.status === "At Risk" ? "warn" : "good");
+          if (d.deduction_reasons && d.deduction_reasons.length) {
+            insights.push({ text: `${d.dimension}: ${d.deduction_reasons[0]}`, cls });
+          }
+        });
+      }
+      if (risk && risk.immediate_recommendations && risk.immediate_recommendations.length) {
+        insights.push({ text: `Recommendation: ${risk.immediate_recommendations[0]}`, cls: "" });
+      }
+      insightsBox.innerHTML = insights.length
+        ? insights.slice(0, 4).map(i => `<div class="insight-row ${i.cls}">${escapeHtml(i.text)}</div>`).join("")
+        : `<div class="empty">Run analysis to surface key insights.</div>`;
+
+      // Mid Card 3: SVG Donut Risk Distribution
+      const donutBox = document.getElementById("riskDonutBox");
+      if (!risk || !risk.identified_risks) {
+        donutBox.innerHTML = `<div class="empty">No risk distribution data yet.</div>`;
+      } else {
+        const counts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+        risk.identified_risks.forEach(r => {
+          const key = Object.keys(counts).find(k => k.toLowerCase() === r.severity.trim().toLowerCase());
+          if (key) counts[key]++;
+        });
+        const total = risk.identified_risks.length || 1;
+        const colors = { Critical: "#ef4444", High: "#f59e0b", Medium: "#3b82f6", Low: "#10b981" };
+        const circ = 2 * Math.PI * 38;
+        let offset = 0;
+        const segments = Object.entries(counts).map(([label, val]) => {
+          const len = (val / total) * circ;
+          const seg = `<circle cx="50" cy="50" r="38" fill="none" stroke="${colors[label]}" stroke-width="14"
+            stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="-${offset.toFixed(2)}"></circle>`;
+          offset += len;
+          return seg;
+        }).join("");
+
+        donutBox.innerHTML = `
+          <div class="donut-wrap">
+            <svg width="116" height="116" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>
+              ${segments}
+              <g transform="rotate(90 50 50)">
+                <text x="50" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${risk.identified_risks.length}</text>
+                <text x="50" y="61" text-anchor="middle" font-size="8.5" fill="#64748b">Total</text>
+              </g>
+            </svg>
+            <div class="legend">
+              ${Object.entries(counts).map(([k, v]) => `
+                <div class="legend-item">
+                  <span><span class="dot" style="background:${colors[k]};"></span>${k}</span>
+                  <strong>${v}</strong>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Bottom Card 1: Top Priority Issues
+      const issuesBox = document.getElementById("priorityIssuesBox");
+      const topIssues = [];
+      if (risk && risk.identified_risks) {
+        risk.identified_risks.slice(0, 3).forEach(r => {
+          topIssues.push({ title: r.title, sub: r.impact_analysis, sev: r.severity, src: r.source_reference });
+        });
+      }
+      if (blocker && blocker.active_blockers && topIssues.length < 4) {
+        blocker.active_blockers.slice(0, 2).forEach(b => {
+          topIssues.push({ title: b.title, sub: b.resolution_path, sev: b.severity, src: b.source_reference });
+        });
+      }
+      issuesBox.innerHTML = topIssues.length
+        ? topIssues.slice(0, 4).map(item => `
+            <div class="issue-row">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
+                  <span class="badge ${badgeClass(item.sev)}">${escapeHtml(item.sev)}</span>
+                  <strong style="font-size:0.86rem;">${escapeHtml(item.title)}</strong>
+                </div>
+                <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.sub)}</div>
+              </div>
+              <span class="source-chip">📄 ${escapeHtml(item.src.split("|")[0].trim())}</span>
+            </div>
+          `).join("")
+        : `<div class="empty">No priority issues detected yet.</div>`;
+
+      // Bottom Card 2: Milestones
+      const msBox = document.getElementById("milestonesBox");
+      if (!scope || !scope.milestones || !scope.milestones.length) {
+        msBox.innerHTML = `<div class="empty">Run analysis to extract roadmap milestones.</div>`;
+      } else {
+        msBox.innerHTML = scope.milestones.map(m => `
+          <div class="milestone-row">
+            <div>
+              <strong style="font-size:0.86rem;">${escapeHtml(m.milestone_name)}</strong>
+              <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">(${escapeHtml(m.timeline)})</span>
+              <div style="font-size:0.78rem; color:#475569; margin-top:3px;">${escapeHtml(m.key_deliverables.slice(0, 2).join(" • "))}</div>
+            </div>
+            <span class="badge badge-info">${m.key_deliverables.length} items</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    window._riskSeverityFilter = "All";
+    window._lastRiskData = null;
+    window._activeSubTabs = { risks: "identified", blockers: "blockers", scope: "summary", docs: "stories" };
+
+    function filterRisksBySeverity(sev) {
+      window._riskSeverityFilter = sev;
+      if (window._lastRiskData) renderRisksView(window._lastRiskData);
+    }
+
+    function renderRisksView(risk) {
+      const box = document.getElementById("view-risks");
+      window._lastRiskData = risk;
+      if (!risk) {
+        box.innerHTML = `<div class="card empty">No risk forecast generated yet. Click "Run Analysis".</div>`;
+        return;
+      }
+      const vf = risk.delivery_forecast;
+      const recs = risk.immediate_recommendations || [];
+      const activeTab = (window._activeSubTabs && window._activeSubTabs.risks) || "identified";
+      const activeSev = window._riskSeverityFilter || "All";
+      const filteredRisks = activeSev === "All"
+        ? risk.identified_risks
+        : risk.identified_risks.filter(r => r.severity.trim().toLowerCase() === activeSev.toLowerCase());
+
+      box.innerHTML = `
+        <div class="subtabs">
+          <button class="subtab-btn ${activeTab === "identified" ? "active" : ""}" onclick="switchSubTab('risks', 'identified', this)">
+            🛡️ Identified Risks <span class="count-pill">${risk.identified_risks.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "forecast" ? "active" : ""}" onclick="switchSubTab('risks', 'forecast', this)">
+            📈 Forecast &amp; Recommendations <span class="count-pill">${recs.length}</span>
+          </button>
+        </div>
+
+        <div id="sub-risks-identified" class="subpane ${activeTab === "identified" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head" style="flex-wrap:wrap; gap:10px;">
+              <span class="card-title">Identified Risks (${filteredRisks.length} of ${risk.identified_risks.length})</span>
+              <div class="filter-pills">
+                ${["All", "Critical", "High", "Medium", "Low"].map(sev => `
+                  <button class="filter-pill ${activeSev === sev ? "active" : ""}" onclick="filterRisksBySeverity('${sev}')">${sev}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="item-list">
+              ${filteredRisks.length ? filteredRisks.map(r => `
+                <div class="detail-card">
+                  <div class="detail-head">
+                    <span class="detail-title">[${escapeHtml(r.risk_id)}] ${escapeHtml(r.title)}</span>
+                    <span class="badge ${badgeClass(r.severity)}">${escapeHtml(r.severity)}</span>
+                  </div>
+                  <div class="detail-meta">${escapeHtml(r.category)} • Likelihood: ${escapeHtml(r.likelihood)} • Source: ${escapeHtml(r.source_reference)}</div>
+                  <p class="detail-body"><strong>Impact:</strong> ${escapeHtml(r.impact_analysis)}</p>
+                  <p class="detail-body" style="margin-top:4px;"><strong>Mitigation:</strong> ${escapeHtml(r.mitigation_strategy)}</p>
+                </div>
+              `).join("") : `<div class="empty">No ${escapeHtml(activeSev)} risks found.</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-risks-forecast" class="subpane ${activeTab === "forecast" ? "active" : ""}">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Sprint</div><div class="kpi-val">${escapeHtml(vf.current_sprint)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Planned Points</div><div class="kpi-val">${vf.planned_velocity}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Actual Completed</div><div class="kpi-val">${vf.actual_velocity}</div><div class="kpi-sub">-${vf.velocity_deficit_percentage.toFixed(1)}% deficit</div></div>
+            <div class="kpi-card"><div class="kpi-label">Confidence</div><div class="kpi-val">${escapeHtml(vf.confidence_level)}</div><div class="kpi-sub">+${vf.schedule_variance_days}d variance</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Delivery Forecast Impact</span>
+              <span class="badge ${badgeClass(risk.overall_risk_status)}">${escapeHtml(risk.overall_risk_status)} Risk</span>
+            </div>
+            <p class="detail-body">${escapeHtml(risk.executive_summary)}</p>
+            <p class="detail-meta" style="margin-top:8px;"><strong>Completion Impact:</strong> ${escapeHtml(vf.forecasted_completion_impact)}</p>
+            ${recs.length ? `
+              <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+                <div style="font-size:0.8rem; font-weight:600; color:var(--text); margin-bottom:6px;">Immediate Recommendations (${recs.length})</div>
+                <ul class="clean">${recs.map(rec => `<li>${escapeHtml(rec)}</li>`).join("")}</ul>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function switchSubTab(group, tabKey, btn) {
+      window._activeSubTabs[group] = tabKey;
+      const root = btn.closest(".view-pane");
+      root.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+      root.querySelectorAll(".subpane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const target = document.getElementById(`sub-${group}-${tabKey}`);
+      if (target) target.classList.add("active");
+    }
+
+    function renderBlockersView(blocker) {
+      const box = document.getElementById("view-blockers");
+      if (!blocker) {
+        box.innerHTML = `<div class="card empty">No blockers report generated yet. Click "Run Analysis".</div>`;
+        return;
+      }
+      const activeTab = window._activeSubTabs.blockers || "blockers";
+      box.innerHTML = `
+        <div class="subtabs">
+          <button class="subtab-btn ${activeTab === "blockers" ? "active" : ""}" onclick="switchSubTab('blockers', 'blockers', this)">
+            🚧 Active Blockers <span class="count-pill">${blocker.active_blockers.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "decisions" ? "active" : ""}" onclick="switchSubTab('blockers', 'decisions', this)">
+            ⚖️ Architectural Decisions <span class="count-pill">${blocker.architectural_decisions.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "actions" ? "active" : ""}" onclick="switchSubTab('blockers', 'actions', this)">
+            📋 Action Items <span class="count-pill">${blocker.action_items.length}</span>
+          </button>
+        </div>
+
+        <div id="sub-blockers-blockers" class="subpane ${activeTab === "blockers" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Active & Triaged Blockers (${blocker.active_blockers.length})</span></div>
+            <p class="detail-body" style="margin-bottom:12px;">${escapeHtml(blocker.triage_summary)}</p>
+            <div class="item-list">
+              ${blocker.active_blockers.map(b => `
+                <div class="detail-card">
+                  <div class="detail-head">
+                    <span class="detail-title">[${escapeHtml(b.blocker_id)}] ${escapeHtml(b.title)}</span>
+                    <span class="badge ${badgeClass(b.severity)}">${escapeHtml(b.status)} • ${escapeHtml(b.severity)}</span>
+                  </div>
+                  <div class="detail-meta">Module: ${escapeHtml(b.impacted_module)} • Owner/Reporter: ${escapeHtml(b.owner_or_reporter)} • Source: ${escapeHtml(b.source_reference)}</div>
+                  <p class="detail-body"><strong>Resolution Path:</strong> ${escapeHtml(b.resolution_path)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-blockers-decisions" class="subpane ${activeTab === "decisions" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Architectural Decisions & Consensus (${blocker.architectural_decisions.length})</span></div>
+            <div class="item-list">
+              ${blocker.architectural_decisions.map(d => `
+                <div class="detail-card">
+                  <div class="detail-title">${escapeHtml(d.decision_topic)}</div>
+                  <div class="detail-meta">Stakeholders: ${escapeHtml(d.stakeholders.join(", "))} • Options: ${escapeHtml(d.options_considered.join(" vs. "))}</div>
+                  <p class="detail-body">${escapeHtml(d.resolution_or_consensus)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-blockers-actions" class="subpane ${activeTab === "actions" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Committed Action Items (${blocker.action_items.length})</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Action</th><th>Owner</th><th>Target</th><th>Priority</th></tr></thead>
+                <tbody>
+                  ${blocker.action_items.map(a => `
+                    <tr>
+                      <td><strong>${escapeHtml(a.action_id)}</strong></td>
+                      <td>${escapeHtml(a.task_description)}<div style="font-size:0.74rem; color:var(--muted);">Proof: ${escapeHtml(a.verification_criteria)}</div></td>
+                      <td>${escapeHtml(a.owner)}</td>
+                      <td>${escapeHtml(a.deadline_or_sprint)}</td>
+                      <td><span class="badge ${badgeClass(a.priority)}">${escapeHtml(a.priority)}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScopeView(scope) {
+      const box = document.getElementById("view-scope");
+      if (!scope) {
+        box.innerHTML = `<div class="card empty">No scope extraction available yet. Click "Run Analysis".</div>`;
+        return;
+      }
+      const activeTab = window._activeSubTabs.scope || "summary";
+      const boundaryCount = scope.scope_boundaries.in_scope.length + scope.scope_boundaries.out_of_scope.length;
+      const deliverablesList = scope.key_deliverables || [];
+      const milestonesList = scope.milestones || [];
+      box.innerHTML = `
+        <div class="subtabs">
+          <button class="subtab-btn ${activeTab === "summary" ? "active" : ""}" onclick="switchSubTab('scope', 'summary', this)">
+            📌 Summary & Objectives <span class="count-pill">${scope.core_objectives.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "boundaries" ? "active" : ""}" onclick="switchSubTab('scope', 'boundaries', this)">
+            🛡️ Scope Boundaries <span class="count-pill">${boundaryCount}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "milestones" ? "active" : ""}" onclick="switchSubTab('scope', 'milestones', this)">
+            🗺️ Milestones <span class="count-pill">${milestonesList.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "team" ? "active" : ""}" onclick="switchSubTab('scope', 'team', this)">
+            📦 Deliverables & Team <span class="count-pill">${deliverablesList.length + scope.team_roles.length}</span>
+          </button>
+        </div>
+
+        <div id="sub-scope-summary" class="subpane ${activeTab === "summary" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Executive Summary & Objectives</span></div>
+            <p class="detail-body" style="margin-bottom:12px;">${escapeHtml(scope.executive_summary)}</p>
+            <ul class="clean">${scope.core_objectives.map(o => `<li>${escapeHtml(o)}</li>`).join("")}</ul>
+          </div>
+        </div>
+
+        <div id="sub-scope-boundaries" class="subpane ${activeTab === "boundaries" ? "active" : ""}">
+          <div class="split-2">
+            <div class="card">
+              <div class="card-head"><span class="card-title" style="color:var(--healthy-text);">✓ In-Scope Deliverables (${scope.scope_boundaries.in_scope.length})</span></div>
+              <ul class="clean">${scope.scope_boundaries.in_scope.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title" style="color:var(--critical-text);">✗ Out-of-Scope Exclusions (${scope.scope_boundaries.out_of_scope.length})</span></div>
+              <ul class="clean">${scope.scope_boundaries.out_of_scope.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-scope-milestones" class="subpane ${activeTab === "milestones" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Project Milestones & Roadmap (${milestonesList.length})</span></div>
+            <div class="item-list">
+              ${milestonesList.length ? milestonesList.map(m => `
+                <div class="detail-card">
+                  <div class="detail-head">
+                    <span class="detail-title">${escapeHtml(m.milestone_name)}</span>
+                    <span class="badge badge-info">${escapeHtml(m.timeline)}</span>
+                  </div>
+                  <ul class="clean">${m.key_deliverables.map(d => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
+                </div>
+              `).join("") : `<div class="empty">No milestones extracted.</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-scope-team" class="subpane ${activeTab === "team" ? "active" : ""}">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-head"><span class="card-title">Key Deliverables (${deliverablesList.length})</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Deliverable</th><th>Module</th><th>Owner</th><th>Target</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${deliverablesList.map(d => `
+                    <tr>
+                      <td><strong>${escapeHtml(d.title)}</strong></td>
+                      <td>${escapeHtml(d.module)}</td>
+                      <td>${escapeHtml(d.owner)}</td>
+                      <td>${escapeHtml(d.deadline)}</td>
+                      <td><span class="badge ${badgeClass(d.status)}">${escapeHtml(d.status)}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Team Ownership (${scope.team_roles.length})</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Role</th><th>Primary Ownership</th></tr></thead>
+                <tbody>
+                  ${scope.team_roles.map(t => `
+                    <tr><td><strong>${escapeHtml(t.name)}</strong></td><td>${escapeHtml(t.role)}</td><td>${escapeHtml(t.primary_responsibilities)}</td></tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDocsView(docs) {
+      const box = document.getElementById("view-docs");
+      const headerHtml = `
+        <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div class="card-title">Formal Documentation Synthesis</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Generate User Stories, Risk Register, and Action Items grounded in project docs.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnGenDocsInner" class="btn-primary" onclick="runGenerateDocs()">📝 Generate Docs</button>
+            ${docs ? `
+              <a class="btn-link" href="/api/export/markdown">⬇ Markdown (.md)</a>
+              <a class="btn-link" href="/api/export/csv">⬇ Risk Register (.csv)</a>
+              <a class="btn-link" href="/api/export/actions">⬇ Action Items (.csv)</a>
+            ` : ""}
+          </div>
+        </div>
+      `;
+      if (!docs) {
+        box.innerHTML = headerHtml + `<div class="card empty">No documentation generated yet. Click "Generate Docs".</div>`;
+        return;
+      }
+      const actionItems = docs.action_items || [];
+      const activeTab = window._activeSubTabs.docs || "stories";
+      box.innerHTML = headerHtml + `
+        <div class="subtabs">
+          <button class="subtab-btn ${activeTab === "stories" ? "active" : ""}" onclick="switchSubTab('docs', 'stories', this)">
+            📘 User Stories <span class="count-pill">${docs.user_stories.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "risks" ? "active" : ""}" onclick="switchSubTab('docs', 'risks', this)">
+            🛡️ Risk Register <span class="count-pill">${docs.risk_register.length}</span>
+          </button>
+          <button class="subtab-btn ${activeTab === "actions" ? "active" : ""}" onclick="switchSubTab('docs', 'actions', this)">
+            ✅ Action Items <span class="count-pill">${actionItems.length}</span>
+          </button>
+        </div>
+
+        <div id="sub-docs-stories" class="subpane ${activeTab === "stories" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Agile User Stories (${docs.user_stories.length})</span></div>
+            <div class="item-list">
+              ${docs.user_stories.map(s => `
+                <div class="detail-card">
+                  <div class="detail-head">
+                    <span class="detail-title">[${escapeHtml(s.story_id)}] ${escapeHtml(s.title)}</span>
+                    <span class="badge ${badgeClass(s.priority)}">${escapeHtml(s.priority)}</span>
+                  </div>
+                  <div class="detail-meta">${escapeHtml(s.module)} • Source: ${escapeHtml(s.source_citation)}</div>
+                  <p class="detail-body" style="margin-bottom:6px;">${escapeHtml(s.story_statement)}</p>
+                  <ul class="clean">${s.acceptance_criteria.map(ac => `<li>${escapeHtml(ac)}</li>`).join("")}</ul>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-docs-risks" class="subpane ${activeTab === "risks" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Formal Risk Register (${docs.risk_register.length})</span></div>
+            <table>
+              <thead><tr><th>ID</th><th>Risk</th><th>Score</th><th>Owner</th><th>Mitigation vs. Contingency</th></tr></thead>
+              <tbody>
+                ${docs.risk_register.map(r => `
+                  <tr>
+                    <td><strong>${escapeHtml(r.risk_id)}</strong></td>
+                    <td>${escapeHtml(r.risk_title)}<div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(r.category)}</div></td>
+                    <td><span class="badge ${badgeClass(r.risk_score)}">${escapeHtml(r.risk_score)}</span></td>
+                    <td>${escapeHtml(r.owner)}</td>
+                    <td>
+                      <div><strong>Mitigation:</strong> ${escapeHtml(r.mitigation_plan)}</div>
+                      <div style="margin-top:4px; color:var(--muted);"><strong>Contingency:</strong> ${escapeHtml(r.contingency_plan)}</div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sub-docs-actions" class="subpane ${activeTab === "actions" ? "active" : ""}">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Structured Action Items (${actionItems.length})</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Action Item & Verification Criteria</th><th>Owner</th><th>Deadline</th><th>Priority</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${actionItems.map(a => `
+                    <tr>
+                      <td><strong>${escapeHtml(a.action_id)}</strong></td>
+                      <td>
+                        ${escapeHtml(a.action_description)}
+                        <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">Proof: ${escapeHtml(a.verification_criteria)} • 📄 ${escapeHtml(a.source_citation)}</div>
+                      </td>
+                      <td>${escapeHtml(a.owner)}</td>
+                      <td>${escapeHtml(a.target_deadline)}</td>
+                      <td><span class="badge ${badgeClass(a.priority)}">${escapeHtml(a.priority)}</span></td>
+                      <td><span class="badge ${badgeClass(a.status)}">${escapeHtml(a.status)}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKnowledgeBase(status) {
+      const box = document.getElementById("docLibraryBox");
+      if (!status || !status.documents || !status.documents.length) {
+        box.innerHTML = `<div class="empty">No project documents uploaded yet.</div>`;
+        return;
+      }
+      box.innerHTML = status.documents.map(doc => `
+        <div class="detail-card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div class="detail-title">📄 ${escapeHtml(doc.name)}</div>
+            <div class="detail-meta" style="margin-bottom:0;">Format: ${escapeHtml(doc.extension)} • Size: ${doc.size_kb} KB</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge badge-healthy">Ready</span>
+            <button
+              class="btn-danger-ghost"
+              data-filename="${escapeHtml(doc.name)}"
+              onclick="deleteDocument(this, this.dataset.filename)"
+              title="Remove document from Knowledge Base"
+            >🗑 Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setStaleBanner(show) {
+      const el = document.getElementById("staleBanner");
+      if (el) el.classList.toggle("show", Boolean(show));
+    }
+
+    async function deleteDocument(btn, filename) {
+      if (!filename) return;
+      if (!confirm(`Remove "${filename}" from the Knowledge Base?\n\nYou can re-run analysis afterward to update insights without this document.`)) {
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Removing..."; }
+      try {
+        const res = await fetch(`/api/documents/${encodeURIComponent(filename)}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to delete document");
+        await loadDashboard();
+        setStaleBanner(true);
+        showToast(`Removed "${filename}". Click "Run Analysis" to refresh scores and insights.`);
+      } catch (err) {
+        showToast(err.message, true);
+        if (btn) { btn.disabled = false; btn.textContent = "🗑 Delete"; }
+      }
+    }
+
+    async function clearWorkspace() {
+      if (!confirm("Reset the entire workspace?\n\nThis will delete all uploaded documents, vector embeddings, cached reports, and chat history.")) {
+        return;
+      }
+      try {
+        const res = await fetch("/api/clear?full_reset=true", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Workspace reset failed");
+        setStaleBanner(false);
+        document.getElementById("uploadLog").innerHTML = "";
+        await loadDashboard();
+        showToast(`Workspace cleared (${data.files_removed} files and ${data.reports_removed} reports removed).`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function runAnalysis() {
+      const btn = document.getElementById("btnAnalyze");
+      btn.disabled = true;
+      btn.textContent = "⏳ Analyzing...";
+      try {
+        const res = await fetch("/api/analyze", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Analysis failed");
+        setStaleBanner(false);
+        await loadDashboard();
+        showToast("Multi-agent analysis and health scoring updated.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Run Analysis";
+      }
+    }
+
+    async function runGenerateDocs() {
+      const btn = document.getElementById("btnGenDocsInner");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Synthesizing..."; }
+      try {
+        const res = await fetch("/api/generate-docs", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Generation failed");
+        await loadDashboard();
+        showToast("Generated User Stories, Risk Register, and Action Items.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "📝 Generate Docs"; }
+      }
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/api/health-score", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Health score calculation failed");
+        await loadDashboard();
+        showToast(`Health score recalculated: ${data.overall_score}/100 (${data.health_status})`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function uploadFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      const form = new FormData();
+      for (const f of fileList) form.append("files", f);
+      const logEl = document.getElementById("uploadLog");
+      logEl.innerHTML = `<div class="badge badge-info">⏳ Uploading & processing ${fileList.length} file(s)...</div>`;
+      try {
+        const res = await fetch("/api/ingest", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        logEl.innerHTML = data.processed.map(item => `
+          <div class="detail-card" style="margin-bottom:8px; border-color:${item.status === "indexed" ? "var(--healthy)" : "var(--critical)"};">
+            <strong>${escapeHtml(item.filename)}</strong> — ${item.status === "indexed" ? "Ready for analysis" : escapeHtml(item.detail)}
+          </div>
+        `).join("");
+        await loadDashboard();
+        if (data.processed.some(item => item.status === "indexed")) {
+          setStaleBanner(true);
+        }
+        showToast("Documents uploaded and added to project knowledge base.");
+      } catch (err) {
+        logEl.innerHTML = "";
+        showToast(err.message, true);
+      }
+    }
+
+    async function copyBotMessage(btn) {
+      const text = btn?.dataset?.copyText || "";
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "✓ Copied";
+        setTimeout(() => { btn.textContent = "📋 Copy"; }, 1800);
+      } catch {
+        showToast("Copy blocked by browser clipboard permissions.", true);
+      }
+    }
+
+    function appendMessage(role, text, citations = [], isGrounded = true) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = role === "user" ? "msg msg-user" : "msg msg-bot";
+      if (role === "user") {
+        div.innerHTML = `<div class="msg-text">${escapeHtml(text)}</div>`;
+      } else {
+        const badgeCls = isGrounded ? "badge-healthy" : "badge-warning";
+        const badgeLabel = isGrounded ? "Grounded" : "Not Found in Docs";
+        const cites = citations.length
+          ? `<div class="cite-row">${citations.map(c => `<span class="cite-pill">📄 ${escapeHtml(c)}</span>`).join("")}</div>`
+          : "";
+        div.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <span class="badge ${badgeCls}">${badgeLabel}</span>
+            <button class="copy-btn" data-copy-text="${escapeHtml(text)}" onclick="copyBotMessage(this)">📋 Copy</button>
+          </div>
+          <div class="msg-text">${escapeHtml(text)}</div>
+          ${cites}
+        `;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function handleTopSearch(event) {
+      event.preventDefault();
+      const val = document.getElementById("topSearchInput").value.trim();
+      if (!val) return;
+      document.getElementById("topSearchInput").value = "";
+      quickAsk(val);
+    }
+
+    function quickAsk(text) {
+      switchViewByName("assistant");
+      document.getElementById("chatInput").value = text;
+      submitChat(new Event("submit"));
+    }
+
+    async function submitChat(event) {
+      event.preventDefault();
+      switchViewByName("assistant");
+      const input = document.getElementById("chatInput");
+      const btn = document.getElementById("btnSendChat");
+      const q = input.value.trim();
+      if (!q) return;
+
+      input.value = "";
+      appendMessage("user", q);
+      btn.disabled = true;
+
+      const box = document.getElementById("chatMessages");
+      const pending = document.createElement("div");
+      pending.className = "msg msg-bot";
+      pending.innerHTML = `<div style="color:var(--muted);">⏳ Searching project documents &amp; intelligence reports...</div>`;
+      box.appendChild(pending);
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q }),
+        });
+        const data = await res.json();
+        pending.remove();
+        if (!res.ok) throw new Error(data.detail || "Assistant request failed");
+        appendMessage("bot", data.answer, data.citations || [], data.is_grounded);
+      } catch (err) {
+        pending.remove();
+        appendMessage("bot", "Error: " + err.message, [], false);
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+
+    async function clearChat() {
+      await fetch("/api/chat/clear", { method: "POST" });
+      document.getElementById("chatMessages").innerHTML = `
+        <div class="msg msg-bot">Conversation cleared. Ask a new question grounded in your project documents.</div>
+      `;
+    }
+
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.classList.remove("drag");
+      uploadFiles(e.dataTransfer.files);
+    });
+
+    const initialHash = window.location.hash.replace("#", "").trim();
+    if (initialHash && document.getElementById("view-" + initialHash)) {
+      switchViewByName(initialHash);
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>

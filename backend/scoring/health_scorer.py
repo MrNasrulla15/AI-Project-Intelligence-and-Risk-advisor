@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
-from agents.scope_agent import ScopeReport
-from agents.risk_agent import RiskForecastReport
-from agents.blocker_agent import BlockerActionReport
+from backend.config import get_reports_dir
+from backend.agents.scope_agent import ScopeReport
+from backend.agents.risk_agent import RiskForecastReport
+from backend.agents.blocker_agent import BlockerActionReport
 
 logger = logging.getLogger("HealthScorer")
 
@@ -79,12 +80,11 @@ class ProjectHealthScorer:
 
         Args:
             reports_dir (str, optional): Folder containing extracted JSON reports.
-                                         Defaults to REPORTS_DIR from .env or 'reports'.
+                                         Defaults to REPORTS_DIR from .env or 'data/reports'.
             save_reports (bool, optional): Whether to persist health_report.json.
                                            Defaults to SAVE_REPORTS from .env or True.
         """
-        target_dir = reports_dir or os.getenv("REPORTS_DIR", "reports")
-        self.reports_dir = Path(target_dir)
+        self.reports_dir = get_reports_dir(reports_dir)
 
         if save_reports is not None:
             self.save_reports = save_reports
