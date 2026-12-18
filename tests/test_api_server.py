@@ -1,6 +1,7 @@
-"""Automated FastAPI API, security, static asset, and RAG chat verification suite."""
+"""Automated FastAPI API, security, incremental ingestion, and RAG chat verification suite."""
 
 import sys
+import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -10,11 +11,24 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from backend.api.server import app
+from backend.config import SYNC_STATE_PATH
 
 
 def run_api_tests() -> None:
     print("Testing FastAPI server with TestClient (including lifespan startup)...")
+    prior_sync_state = SYNC_STATE_PATH.read_bytes() if SYNC_STATE_PATH.is_file() else None
 
+    try:
+        _run_api_assertions()
+    finally:
+        if prior_sync_state is not None:
+            SYNC_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            SYNC_STATE_PATH.write_bytes(prior_sync_state)
+        else:
+            SYNC_STATE_PATH.unlink(missing_ok=True)
+
+
+def _run_api_assertions() -> None:
     with TestClient(app) as client:
         # 1. Dashboard HTML & UI controls
         r_home = client.get("/")
@@ -27,6 +41,8 @@ def run_api_tests() -> None:
         assert "Structured Action Items" in r_home.text
         assert "switchSubTab" in r_home.text
         assert "deleteDocument" in r_home.text
+        assert "revertDocument" in r_home.text
+        assert "sub-upload-incremental" in r_home.text
         assert "filterRisksBySeverity" in r_home.text
         assert "sub-risks-identified" in r_home.text
         assert "sub-risks-forecast" in r_home.text
@@ -116,23 +132,58 @@ def run_api_tests() -> None:
         assert r_oversized.json()["processed"][0]["status"] == "error"
         assert "20 MB" in r_oversized.json()["processed"][0]["detail"]
 
-        # 6b. Single-document delete guardrails & upload->delete cycle
+        # 6b. Single-document incremental upload (chunk replacement) & delete guardrails
         assert client.delete("/api/documents/..%2Fmain.py").status_code in {400, 404}
         assert client.delete("/api/documents/evil.exe").status_code == 400
         assert client.delete("/api/documents/nonexistent_doc.txt").status_code == 404
 
+        v1_body = ("Sprint 4 incremental meeting note entry for database index tuning. " * 22).encode("utf-8")
         r_tmp_up = client.post(
             "/api/ingest",
-            files=[("files", ("_temp_accidental_test.txt", b"Accidental unrelated upload chunk test content.", "text/plain"))],
+            files=[("files", ("_temp_accidental_test.txt", v1_body, "text/plain"))],
         )
         assert r_tmp_up.status_code == 200
-        assert r_tmp_up.json()["processed"][0]["status"] == "indexed"
+        up_item = r_tmp_up.json()["processed"][0]
+        assert up_item["status"] == "indexed"
+        assert up_item["chunks_indexed"] >= 2
+        count_after_v1 = r_tmp_up.json()["total_database_chunks"]
         assert any(d["name"] == "_temp_accidental_test.txt" for d in client.get("/api/status").json()["documents"])
+
+        # Re-upload shorter v2 of same filename -> must replace old chunks and enable revert snapshot
+        v2_body = b"Sprint 4 short note update: all blockers resolved."
+        r_tmp_v2 = client.post(
+            "/api/ingest",
+            files=[("files", ("_temp_accidental_test.txt", v2_body, "text/plain"))],
+        )
+        assert r_tmp_v2.status_code == 200
+        v2_item = r_tmp_v2.json()["processed"][0]
+        assert v2_item["status"] == "indexed"
+        assert v2_item["chunks_indexed"] == 1
+        assert "replaced" in v2_item["detail"].lower()
+        assert r_tmp_v2.json()["reports_stale"] is True
+        assert r_tmp_v2.json()["total_database_chunks"] < count_after_v1
+
+        status_v2 = client.get("/api/status").json()
+        assert status_v2["reports_stale"] is True
+        tmp_doc_meta = next(d for d in status_v2["documents"] if d["name"] == "_temp_accidental_test.txt")
+        assert tmp_doc_meta["can_revert"] is True
+
+        # Revert to v1 snapshot -> must restore exact v1 chunk count cleanly
+        r_revert = client.post("/api/documents/_temp_accidental_test.txt/revert")
+        assert r_revert.status_code == 200
+        assert r_revert.json()["status"] == "reverted"
+        assert r_revert.json()["total_database_chunks"] == count_after_v1
+        assert r_revert.json()["reports_stale"] is True
+
+        status_reverted = client.get("/api/status").json()
+        tmp_doc_reverted = next(d for d in status_reverted["documents"] if d["name"] == "_temp_accidental_test.txt")
+        assert tmp_doc_reverted["can_revert"] is False
 
         r_tmp_del = client.delete("/api/documents/_temp_accidental_test.txt")
         assert r_tmp_del.status_code == 200
         assert r_tmp_del.json()["status"] == "deleted"
-        assert r_tmp_del.json()["chunks_removed"] >= 1
+        assert r_tmp_del.json()["chunks_removed"] == up_item["chunks_indexed"]
+        assert r_tmp_del.json()["reports_stale"] is True
         assert not any(d["name"] == "_temp_accidental_test.txt" for d in client.get("/api/status").json()["documents"])
 
         # 7. Grounded Chat & Out-of-domain guardrail
@@ -147,6 +198,13 @@ def run_api_tests() -> None:
         assert client.post("/api/chat/clear").status_code == 200
 
     print("ALL FastAPI API & Security assertions PASSED!")
+
+
+class TestFastAPIServer(unittest.TestCase):
+    """Unittest wrapper so `python -m unittest discover -s tests` executes full API E2E suite."""
+
+    def test_api_end_to_end_and_security(self) -> None:
+        run_api_tests()
 
 
 if __name__ == "__main__":

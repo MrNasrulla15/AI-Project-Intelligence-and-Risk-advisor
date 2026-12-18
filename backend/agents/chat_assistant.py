@@ -128,6 +128,31 @@ class ProjectChatAssistant:
             lines.append(f"Turn {idx} Assistant: {turn['assistant']}")
         return "\n".join(lines)
 
+    @staticmethod
+    def _verify_citations(raw_citations: List[str], available_sources: List[str]) -> List[str]:
+        """Filters citations strictly to retrieved chunk labels or loaded report sources."""
+        allowed_exact = set(available_sources)
+        allowed_by_base: Dict[str, str] = {}
+        for src in available_sources:
+            base = src.split(" (", 1)[0].strip()
+            allowed_by_base.setdefault(base, src)
+
+        verified: List[str] = []
+        for cite in raw_citations:
+            clean = str(cite or "").strip()
+            if not clean:
+                continue
+            matched = None
+            if clean in allowed_exact:
+                matched = clean
+            else:
+                base = clean.split(" (", 1)[0].strip()
+                if base in allowed_by_base:
+                    matched = allowed_by_base[base]
+            if matched and matched not in verified:
+                verified.append(matched)
+        return verified
+
     def _format_reports_block(self, reports: Dict[str, Any]) -> str:
         """Compacts loaded JSON reports into token-efficient prompt-ready context."""
         if not reports:
@@ -173,7 +198,7 @@ class ProjectChatAssistant:
         has_project_reports = bool(loaded_reports) and self._has_project_intent(clean_question)
 
         # 2. Pre-flight domain gate: reject out-of-domain queries before invoking LLM
-        if not retrieval["has_relevant_context"] and not has_project_reports and not self._is_followup_question(clean_question):
+        if not retrieval["has_relevant_context"] and not has_project_reports:
             refusal = ChatResponse(
                 answer=(
                     "I could not find relevant information for that question in the uploaded "
@@ -246,6 +271,17 @@ Return ONLY valid JSON.
         )
 
         response = ChatResponse.model_validate(raw_json)
+        verified_cites = self._verify_citations(response.citations, available_sources)
+        if not response.is_grounded:
+            response.citations = []
+        elif not verified_cites:
+            if chunk_sources:
+                response.citations = list(dict.fromkeys(chunk_sources))[:3]
+            else:
+                response.is_grounded = False
+                response.citations = []
+        else:
+            response.citations = verified_cites
 
         # Update bounded sliding-window conversation history only on grounded project turns
         if response.is_grounded:

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -32,7 +33,12 @@
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--canvas);
@@ -61,11 +67,15 @@
     }
 
     .brand {
-      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
       padding: 2px 4px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 16px;
     }
+
     .brand-card {
       background: #ffffff;
       border-radius: 10px;
@@ -75,28 +85,64 @@
       justify-content: center;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
+
     .brand-img {
       width: 100%;
       max-width: 184px;
       height: auto;
       display: block;
     }
-    .brand-sub { font-size: 0.7rem; color: #94a3b8; text-align: center; letter-spacing: 0.02em; }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
 
     .nav-label {
-      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: #64748b; padding: 0 10px; margin-bottom: 8px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      padding: 0 10px;
+      margin-bottom: 8px;
     }
 
-    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
     .nav-btn {
-      width: 100%; border: none; background: transparent; color: #cbd5e1;
-      text-align: left; padding: 10px 12px; border-radius: 9px; font-size: 0.86rem;
-      font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       transition: all 0.15s ease;
     }
-    .nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-    .nav-btn.active { background: var(--navy-700); color: #fff; font-weight: 600; }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .nav-btn.active {
+      background: var(--navy-700);
+      color: #fff;
+      font-weight: 600;
+    }
 
     .sidebar-footer {
       background: rgba(255, 255, 255, 0.05);
@@ -106,298 +152,911 @@
       text-align: center;
       margin-top: 16px;
     }
-    .sidebar-footer strong { display: block; color: #fff; font-size: 0.82rem; margin-bottom: 2px; }
-    .sidebar-footer span { font-size: 0.72rem; color: #94a3b8; }
+
+    .sidebar-footer strong {
+      display: block;
+      color: #fff;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .sidebar-footer span {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
 
     /* Right Workspace */
-    .main-area { display: flex; flex-direction: column; min-width: 0; }
-
-    /* Top Search Bar */
-    .topbar {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 26px;
+    .main-area {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 15;
-    }
-    .search-box {
-      flex: 1; max-width: 540px; position: relative; display: flex; align-items: center;
-    }
-    .search-box input {
-      width: 100%; padding: 8px 14px 8px 34px; border-radius: 8px;
-      border: 1px solid var(--border); background: #f8fafc;
-      font-size: 0.84rem; color: var(--text);
-    }
-    .search-box input:focus { outline: none; border-color: var(--primary); background: #fff; }
-    .search-icon { position: absolute; left: 11px; color: var(--muted); font-size: 0.85rem; }
-
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
-    .doc-pill {
-      font-size: 0.78rem; padding: 5px 11px; border-radius: 999px;
-      background: #f1f5f9; border: 1px solid var(--border); color: var(--muted);
-    }
-    .doc-pill strong { color: var(--text); }
-    .avatar {
-      width: 33px; height: 33px; border-radius: 999px;
-      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.78rem;
-      display: grid; place-items: center;
+      flex-direction: column;
+      min-width: 0;
     }
 
     /* Full-Width Workspace Container */
     .content-grid {
       display: block;
-      padding: 20px 26px 36px;
+      padding: 22px 26px 88px;
     }
 
     /* Header Title Strip */
     .page-head {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      flex-wrap: wrap; gap: 14px; margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    .breadcrumb { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .title-row h1 { font-size: 1.42rem; font-weight: 700; letter-spacing: -0.02em; }
-    .meta-row { font-size: 0.78rem; color: var(--muted); margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
-    .actions-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
-    button, .btn-link {
-      cursor: pointer; border-radius: 8px; padding: 8px 14px;
-      font-size: 0.84rem; font-weight: 500; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+    .breadcrumb {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    button:hover, .btn-link:hover { background: #f8fafc; border-color: #cbd5e1; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-row h1 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-row {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .btn-link {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    button:hover,
+    .btn-link:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
     .btn-danger-ghost {
-      padding: 5px 10px; font-size: 0.76rem; color: var(--critical-text);
-      border-color: #fecaca; background: #fff;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      color: var(--critical-text);
+      border-color: #fecaca;
+      background: #fff;
     }
-    .btn-danger-ghost:hover { background: var(--critical-soft); border-color: var(--critical); }
+
+    .btn-danger-ghost:hover {
+      background: var(--critical-soft);
+      border-color: var(--critical);
+    }
 
     /* Toast & Stale Insights Banner */
     #toast {
-      display: none; margin-bottom: 14px; padding: 11px 15px; border-radius: 10px;
-      font-size: 0.85rem; border: 1px solid var(--primary); background: var(--primary-soft); color: var(--text);
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
     }
+
     .stale-banner {
-      display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
-      font-size: 0.84rem; border: 1px solid #fde68a; background: var(--warning-soft);
-      color: var(--warning-text); align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      border: 1px solid #fde68a;
+      background: var(--warning-soft);
+      color: var(--warning-text);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .stale-banner.show { display: flex; }
+
+    .stale-banner.show {
+      display: flex;
+    }
 
     /* Filter Pills & Table Scroll */
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .filter-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-      border: 1px solid var(--border); background: #fff; color: var(--muted); cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
     }
-    .filter-pill:hover { border-color: var(--primary); color: var(--primary); }
-    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .table-wrap { width: 100%; overflow-x: auto; }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
     .copy-btn {
-      padding: 2px 8px; font-size: 0.7rem; border-radius: 6px;
-      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
     }
-    .copy-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+    .copy-btn:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
 
     /* Cards & Grids */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
     }
+
     .card-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
-    .card-title { font-size: 0.94rem; font-weight: 600; color: var(--text); }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .link-btn {
-      border: none; background: transparent; color: var(--primary);
-      font-size: 0.78rem; padding: 0; font-weight: 500; cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.78rem;
+      padding: 0;
+      font-weight: 500;
+      cursor: pointer;
     }
-    .link-btn:hover { text-decoration: underline; background: transparent; }
+
+    .link-btn:hover {
+      text-decoration: underline;
+      background: transparent;
+    }
 
     /* Badges */
     .badge {
-      display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 600;
-      padding: 2px 9px; border-radius: 999px; letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .badge-healthy { background: var(--healthy-soft); color: var(--healthy-text); }
-    .badge-warning { background: var(--warning-soft); color: var(--warning-text); }
-    .badge-critical { background: var(--critical-soft); color: var(--critical-text); }
-    .badge-info { background: var(--primary-soft); color: var(--primary); }
-    .badge-neutral { background: #f1f5f9; color: #475569; }
+
+    .badge-healthy {
+      background: var(--healthy-soft);
+      color: var(--healthy-text);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+    }
+
+    .badge-critical {
+      background: var(--critical-soft);
+      color: var(--critical-text);
+    }
+
+    .badge-info {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-neutral {
+      background: #f1f5f9;
+      color: #475569;
+    }
 
     /* 4 KPI Cards */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px; margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
+
     .kpi-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
-      cursor: pointer; transition: border-color 0.15s;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s;
     }
-    .kpi-card:hover { border-color: #93c5fd; }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 1.55rem; font-weight: 700; line-height: 1.15; }
-    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
-    .kpi-bar { height: 5px; background: #e2e8f0; border-radius: 999px; margin-top: 8px; overflow: hidden; }
-    .kpi-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .kpi-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .kpi-bar {
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .kpi-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
 
     /* Middle 3 Analytics Cards */
     .mid-grid {
-      display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .insight-row {
-      border-left: 3px solid var(--primary); padding: 6px 10px;
-      background: #f8fafc; border-radius: 0 8px 8px 0; font-size: 0.8rem; color: #334155;
-    }
-    .insight-row.warn { border-left-color: var(--warning); }
-    .insight-row.crit { border-left-color: var(--critical); }
-    .insight-row.good { border-left-color: var(--healthy); }
 
-    .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 12px; padding-top: 6px; }
-    .radar-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .radar-svg { flex: 0 0 240px; max-width: 100%; height: auto; display: block; margin: 0 auto; }
-    .radar-dims { flex: 1; min-width: 180px; }
-    .legend { display: flex; flex-direction: column; gap: 7px; font-size: 0.8rem; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+    .insight-row {
+      border-left: 3px solid var(--primary);
+      padding: 6px 10px;
+      background: #f8fafc;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    .insight-row.warn {
+      border-left-color: var(--warning);
+    }
+
+    .insight-row.crit {
+      border-left-color: var(--critical);
+    }
+
+    .insight-row.good {
+      border-left-color: var(--healthy);
+    }
+
+    .risk-dist-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .risk-dist-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .donut-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .donut-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-footer {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .radar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .radar-svg {
+      flex: 0 0 240px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .radar-dims {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      min-width: 128px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 6px;
+    }
 
     /* Bottom 2 Cards */
-    .bot-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
-    .issue-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+    .bot-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
     }
-    .issue-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .issue-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .issue-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
     .source-chip {
-      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
-      background: #f8fafc; border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .milestone-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .milestone-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .milestone-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
 
     /* Views */
-    .view-pane { display: none; }
-    .view-pane.active { display: block; }
+    .view-pane {
+      display: none;
+    }
+
+    .view-pane.active {
+      display: block;
+    }
 
     /* Side-by-side Sub-Tab Pill Bar */
     .subtabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 14px; padding: 6px; border-radius: 10px;
-      background: #e9eff7; border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 6px;
+      border-radius: 10px;
+      background: #e9eff7;
+      border: 1px solid var(--border);
     }
+
     .subtab-btn {
-      flex: 1; min-width: 140px; justify-content: center;
-      border: 1px solid transparent; border-radius: 8px; padding: 8px 12px;
-      background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 600;
+      flex: 1;
+      min-width: 140px;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
     }
-    .subtab-btn:hover { background: rgba(255, 255, 255, 0.7); color: var(--text); border-color: transparent; }
+
+    .subtab-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--text);
+      border-color: transparent;
+    }
+
     .subtab-btn.active {
-      background: #fff; color: var(--primary);
-      border-color: #cbd5e1; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      background: #fff;
+      color: var(--primary);
+      border-color: #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     }
+
     .count-pill {
-      font-size: 0.72rem; padding: 1px 7px; border-radius: 999px;
-      background: #e2e8f0; color: #334155; font-weight: 700;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
     }
-    .subtab-btn.active .count-pill { background: var(--primary-soft); color: var(--primary); }
-    .subpane { display: none; }
-    .subpane.active { display: block; }
 
-    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .subtab-btn.active .count-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .subpane {
+      display: none;
+    }
+
+    .subpane.active {
+      display: block;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .detail-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fff;
     }
-    .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .detail-title { font-weight: 600; font-size: 0.94rem; }
-    .detail-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
-    .detail-body { font-size: 0.84rem; color: #334155; }
 
-    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    ul.clean { padding-left: 18px; font-size: 0.84rem; color: #334155; display: flex; flex-direction: column; gap: 5px; }
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; font-weight: 600; background: #f8fafc; }
+    .detail-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .detail-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .detail-body {
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    ul.clean {
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      background: #f8fafc;
+    }
 
     .dropzone {
-      border: 2px dashed #cbd5e1; border-radius: var(--radius);
-      padding: 30px; text-align: center; background: #f8fafc; margin-bottom: 16px;
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 30px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 16px;
     }
-    .dropzone.drag { border-color: var(--primary); background: var(--primary-soft); }
 
-    /* Dedicated AI Project Assistant Workspace */
-    .chat-panel {
-      height: calc(100vh - 205px); min-height: 480px; max-height: 760px;
-      display: flex; flex-direction: column;
+    .dropzone.drag {
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
+
+    /* Floating AI Project Assistant Chatbot */
+    .chat-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32), 0 3px 8px rgba(15, 23, 42, 0.14);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .chat-fab:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, var(--primary-hover) 0%, #1e40af 100%);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.4), 0 5px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    .chat-drawer {
+      position: fixed;
+      right: 16px;
+      bottom: 60px;
+      z-index: 60;
+      width: 410px;
+      max-width: calc(100vw - 32px);
+      height: 610px;
+      max-height: calc(100vh - 76px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2), 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-drawer.open {
+      display: flex;
+    }
+
     .chat-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
     }
-    .chat-body {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-      padding: 16px 6px;
-    }
-    .msg {
-      padding: 12px 15px; border-radius: 12px; font-size: 0.87rem;
-      max-width: 78%; line-height: 1.55;
-    }
-    .msg-text { white-space: pre-wrap; }
-    .msg-bot { background: #f1f5f9; color: var(--text); align-self: flex-start; }
-    .msg-user { background: var(--primary); color: #fff; align-self: flex-end; }
-    .chips-wrap {
-      padding: 10px 0 8px; border-top: 1px solid var(--border);
-    }
-    .chips-label {
-      font-size: 0.72rem; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 7px;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip-btn {
-      text-align: left; font-size: 0.78rem; padding: 6px 12px; border-radius: 999px;
-      background: #f8fafc; border: 1px solid var(--border); color: #334155; cursor: pointer;
-    }
-    .chip-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-    .cite-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .cite-pill {
-      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
-      background: #e0f2fe; color: #0369a1;
-    }
-    .chat-foot { padding-top: 8px; }
-    .chat-form { display: flex; gap: 8px; }
-    .chat-form input {
-      flex: 1; border: 1px solid var(--border); border-radius: 9px;
-      padding: 10px 14px; font-size: 0.88rem; color: var(--text);
-    }
-    .chat-form input:focus { outline: none; border-color: var(--primary); }
-    .chat-note { font-size: 0.72rem; color: var(--muted); margin-top: 7px; }
 
-    .empty { text-align: center; color: var(--muted); padding: 20px; font-size: 0.86rem; }
+    .chat-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-icon-btn {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chat-icon-btn:hover {
+      color: var(--text);
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      max-width: 88%;
+      line-height: 1.5;
+    }
+
+    .msg-text {
+      white-space: pre-wrap;
+    }
+
+    .msg-bot {
+      background: #f1f5f9;
+      color: var(--text);
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .chips-wrap {
+      padding: 8px 14px 6px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .chips-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .chip-btn {
+      text-align: left;
+      font-size: 0.71rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .inline-filter {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.76rem;
+      color: var(--text);
+      width: 210px;
+      max-width: 100%;
+    }
+    .inline-filter:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .milestones-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .cite-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .cite-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .chat-foot {
+      padding: 8px 14px 12px;
+      background: #fff;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 7px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .chat-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chat-note {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      font-size: 0.86rem;
+    }
 
     @media (max-width: 920px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { height: auto; position: static; }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .mid-grid, .bot-grid, .split-2 { grid-template-columns: 1fr; }
-      .msg { max-width: 94%; }
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        position: static;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mid-grid,
+      .bot-grid,
+      .split-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .msg {
+        max-width: 94%;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="shell">
     <!-- Left Navigation Sidebar -->
@@ -412,12 +1071,11 @@
       <div class="nav-label">Workspace</div>
       <nav class="nav-list">
         <button class="nav-btn active" data-view="overview" onclick="switchView('overview', this)">🏠 Overview</button>
+        <button class="nav-btn" data-view="upload" onclick="switchView('upload', this)">☁️ Upload Documents</button>
         <button class="nav-btn" data-view="scope" onclick="switchView('scope', this)">📋 Scope & Deliverables</button>
         <button class="nav-btn" data-view="risks" onclick="switchView('risks', this)">🛡️ Risks & Forecasts</button>
         <button class="nav-btn" data-view="blockers" onclick="switchView('blockers', this)">🛑 Blockers & Actions</button>
         <button class="nav-btn" data-view="docs" onclick="switchView('docs', this)">📄 Generated Documents</button>
-        <button class="nav-btn" data-view="upload" onclick="switchView('upload', this)">🗄️ Knowledge Base</button>
-        <button class="nav-btn" data-view="assistant" onclick="switchView('assistant', this)">✨ AI Project Assistant</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -428,17 +1086,6 @@
 
     <!-- Main Content Area -->
     <div class="main-area">
-      <header class="topbar">
-        <form class="search-box" onsubmit="handleTopSearch(event)">
-          <span class="search-icon">🔍</span>
-          <input id="topSearchInput" type="text" placeholder="Search within your project or press Enter to ask AI..." />
-        </form>
-        <div class="topbar-right">
-          <span class="doc-pill">Documents: <strong id="topDocCount">0</strong></span>
-          <div class="avatar" title="Shaik Mohammad Nasrulla">SN</div>
-        </div>
-      </header>
-
       <div class="content-grid">
         <div>
           <!-- Page Hero Header -->
@@ -456,14 +1103,15 @@
             </div>
             <div class="actions-row">
               <button id="btnAnalyze" class="btn-primary" onclick="runAnalysis()">▶ Run Analysis</button>
-              <button onclick="switchViewByName('upload')">☁️ Upload Documents</button>
             </div>
           </div>
 
           <div id="toast"></div>
           <div id="staleBanner" class="stale-banner">
-            <span>⚠️ Project documents changed. Click <strong>Run Analysis</strong> to refresh health score, risks, and insights.</span>
-            <button class="btn-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="runAnalysis()">▶ Re-run Analysis</button>
+            <span>⚠️ Project documents changed. Click <strong>Run Analysis</strong> to refresh health score, risks, and
+              insights.</span>
+            <button class="btn-primary" style="padding:5px 12px; font-size:0.78rem;" onclick="runAnalysis()">▶ Re-run
+              Analysis</button>
           </div>
 
           <!-- VIEW 1: OVERVIEW -->
@@ -475,8 +1123,11 @@
                   <span class="kpi-label">Project Health</span>
                   <span id="kpiHealthBadge" class="badge badge-info">--</span>
                 </div>
-                <div class="kpi-val"><span id="kpiHealthScore">--</span> <span style="font-size:0.9rem; font-weight:500; color:var(--muted);">/ 100</span></div>
-                <div class="kpi-bar"><div id="kpiHealthBar" class="kpi-bar-fill" style="width:0%; background:var(--primary);"></div></div>
+                <div class="kpi-val"><span id="kpiHealthScore">--</span> <span
+                    style="font-size:0.9rem; font-weight:500; color:var(--muted);">/ 100</span></div>
+                <div class="kpi-bar">
+                  <div id="kpiHealthBar" class="kpi-bar-fill" style="width:0%; background:var(--primary);"></div>
+                </div>
                 <div id="kpiHealthSub" class="kpi-sub">Run analysis to score dimensions</div>
               </div>
 
@@ -526,11 +1177,11 @@
                 <div id="keyInsightsBox" style="display:flex; flex-direction:column; gap:8px;"></div>
               </div>
 
-              <div class="card">
+              <div class="card risk-dist-card">
                 <div class="card-head">
                   <span class="card-title">Risk Distribution</span>
                 </div>
-                <div id="riskDonutBox"></div>
+                <div id="riskDonutBox" class="risk-dist-body"></div>
               </div>
             </div>
 
@@ -544,107 +1195,173 @@
                 <div id="priorityIssuesBox"></div>
               </div>
 
-              <div class="card">
+              <div class="card" style="display:flex; flex-direction:column;">
                 <div class="card-head">
                   <span class="card-title">Project Milestones</span>
                   <button class="link-btn" onclick="switchViewByName('scope')">View Scope →</button>
                 </div>
-                <div id="milestonesBox"></div>
+                <div id="milestonesBox" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;"></div>
               </div>
             </div>
           </div>
 
-          <!-- VIEW 2: RISKS & FORECASTS -->
-          <div id="view-risks" class="view-pane"></div>
+          <!-- VIEW 2: UPLOAD DOCUMENTS & INCREMENTAL UPDATE -->
+          <div id="view-upload" class="view-pane">
+            <div class="subtabs">
+              <button class="subtab-btn active" data-subtab="library" onclick="switchSubTab('upload', 'library', this)">
+                📁 Upload &amp; Library
+              </button>
+              <button class="subtab-btn" data-subtab="incremental" onclick="switchSubTab('upload', 'incremental', this)">
+                🔄 Incremental Update <span id="incDocCountBadge" class="count-pill">0</span>
+              </button>
+            </div>
 
-          <!-- VIEW 3: BLOCKERS & ACTIONS -->
-          <div id="view-blockers" class="view-pane"></div>
+            <div id="sub-upload-library" class="subpane active">
+              <div class="card" style="margin-bottom:16px;">
+                <div class="card-head">
+                  <span class="card-title">Upload Project Artifacts</span>
+                  <span class="badge badge-info">PDF • DOCX • CSV • TXT</span>
+                </div>
+                <div id="dropzone" class="dropzone">
+                  <p style="font-weight:600; margin-bottom:4px;">Drag &amp; drop project documents here</p>
+                  <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+                    Proposals, sprint reports, meeting notes, and task backlogs are automatically validated and added for
+                    AI analysis.
+                  </p>
+                  <input type="file" id="fileInput" multiple accept=".pdf,.docx,.csv,.txt" style="display:none;"
+                    onchange="uploadFiles(this.files, 'uploadLog'); this.value='';" />
+                  <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Select Files to
+                    Upload</button>
+                </div>
+                <div id="uploadLog"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Active Project Document Library</span>
+                  <button class="btn-danger-ghost" onclick="clearWorkspace()"
+                    title="Clear all uploaded documents, vector chunks, and cached reports">🗑 Clear Workspace</button>
+                </div>
+                <div id="docLibraryBox" class="item-list"></div>
+              </div>
+            </div>
+
+            <div id="sub-upload-incremental" class="subpane">
+              <div class="card" style="margin-bottom:16px;">
+                <div class="card-head">
+                  <span class="card-title">Incremental Knowledge Base Update</span>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span class="badge badge-info">PDF • DOCX • CSV • TXT</span>
+                    <span class="badge badge-healthy">Preserves Existing Docs</span>
+                  </div>
+                </div>
+                <div id="incDropzone" class="dropzone">
+                  <p style="font-weight:600; margin-bottom:4px;">Add new meeting notes, sprint updates, or revised reports
+                  </p>
+                  <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+                    New files append directly to ChromaDB. Re-uploading an existing filename automatically replaces only
+                    its prior chunks without resetting your workspace.
+                  </p>
+                  <input type="file" id="incFileInput" multiple accept=".pdf,.docx,.csv,.txt" style="display:none;"
+                    onchange="uploadFiles(this.files, 'incUploadLog', true); this.value='';" />
+                  <button class="btn-primary" onclick="document.getElementById('incFileInput').click()">Select New or
+                    Updated Files</button>
+                </div>
+                <div id="incUploadLog"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <span class="card-title">Currently Indexed Documents (Append or Update Target)</span>
+                </div>
+                <div id="incDocSummary" class="item-list"></div>
+              </div>
+            </div>
+          </div>
 
           <!-- VIEW 4: SCOPE & DELIVERABLES -->
           <div id="view-scope" class="view-pane"></div>
 
-          <!-- VIEW 5: GENERATED DOCUMENTS -->
+          <!-- VIEW 5: RISKS & FORECASTS -->
+          <div id="view-risks" class="view-pane"></div>
+
+          <!-- VIEW 6: BLOCKERS & ACTIONS -->
+          <div id="view-blockers" class="view-pane"></div>
+
+          <!-- VIEW 7: GENERATED DOCUMENTS -->
           <div id="view-docs" class="view-pane"></div>
 
-          <!-- VIEW 6: KNOWLEDGE BASE (UPLOAD & DOCUMENTS) -->
-          <div id="view-upload" class="view-pane">
-            <div class="card" style="margin-bottom:16px;">
-              <div class="card-head">
-                <span class="card-title">Upload Project Artifacts</span>
-                <span class="badge badge-info">PDF • DOCX • CSV • TXT</span>
-              </div>
-              <div id="dropzone" class="dropzone">
-                <p style="font-weight:600; margin-bottom:4px;">Drag & drop project documents here</p>
-                <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
-                  Proposals, sprint reports, meeting notes, and task backlogs are automatically validated and added for AI analysis.
-                </p>
-                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.csv,.txt" style="display:none;" onchange="uploadFiles(this.files)" />
-                <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Select Files to Upload</button>
-              </div>
-              <div id="uploadLog"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <span class="card-title">Active Project Document Library</span>
-                <button class="btn-danger-ghost" onclick="clearWorkspace()" title="Clear all uploaded documents, vector chunks, and cached reports">🗑 Clear Workspace</button>
-              </div>
-              <div id="docLibraryBox" class="item-list"></div>
-            </div>
-          </div>
-
-          <!-- VIEW 7: AI PROJECT ASSISTANT -->
-          <div id="view-assistant" class="view-pane">
-            <div class="card chat-panel">
-              <div class="chat-head">
-                <div>
-                  <div class="card-title">✨ AI Project Assistant</div>
-                  <div style="font-size:0.78rem; color:var(--muted);">Multi-turn RAG Q&amp;A grounded strictly in your indexed project documents &amp; reports</div>
-                </div>
-                <button style="padding:6px 12px; font-size:0.78rem;" onclick="clearChat()">🗑 Clear Chat</button>
-              </div>
-
-              <div id="chatMessages" class="chat-body">
-                <div class="msg msg-bot">
-                  Hello! I'm your AI project assistant. Ask me anything about your project health score, risks, active blockers, sprint velocity, deliverables, or action items.
-                </div>
-              </div>
-
-              <div class="chips-wrap" id="quickChipsWrap">
-                <div class="chips-label">Quick Project Prompts</div>
-                <div class="chips" id="quickChips">
-                  <button class="chip-btn" onclick="quickAsk('Are we on track for delivery?')">Are we on track for delivery?</button>
-                  <button class="chip-btn" onclick="quickAsk('What are the biggest critical and high risks?')">Biggest critical &amp; high risks</button>
-                  <button class="chip-btn" onclick="quickAsk('Show open blockers, owners, and mitigation plans')">Open blockers &amp; owners</button>
-                  <button class="chip-btn" onclick="quickAsk('List priority action items with deadlines')">Priority action items &amp; deadlines</button>
-                  <button class="chip-btn" onclick="quickAsk('Summarize sprint velocity and schedule slippage')">Sprint velocity &amp; schedule slippage</button>
-                  <button class="chip-btn" onclick="quickAsk('Summarize project scope, modules, and key deliverables')">Scope, modules &amp; deliverables</button>
-                </div>
-              </div>
-
-              <div class="chat-foot">
-                <form class="chat-form" onsubmit="submitChat(event)">
-                  <input id="chatInput" type="text" placeholder="Ask about health score, Sprint velocity, blockers, risks, or action items..." autocomplete="off" />
-                  <button type="submit" id="btnSendChat" class="btn-primary" style="padding:10px 18px;">Send ➤</button>
-                </form>
-                <div class="chat-note">ⓘ Responses are strictly grounded in uploaded project documents and multi-agent reports with citations.</div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Floating Ask AI Chatbot -->
+  <button id="chatFab" class="chat-fab" type="button" onclick="toggleAssistant()" aria-label="Toggle Ask AI"
+    aria-expanded="false">
+    <span>✨</span>
+    <span id="chatFabLabel">Ask AI</span>
+  </button>
+
+  <section id="chatDrawer" class="chat-drawer" aria-label="Ask AI Chatbot" aria-hidden="true">
+    <div class="chat-head">
+      <div>
+        <div class="card-title" style="font-size:0.9rem;">✨ Ask AI</div>
+        <div style="font-size:0.72rem; color:var(--muted);">RAG Q&amp;A grounded in indexed project docs</div>
+      </div>
+      <div class="chat-head-actions">
+        <button type="button" id="chipsToggleBtn" class="chat-icon-btn" onclick="toggleQuickChips()" title="Show or hide quick prompts">Prompts</button>
+        <button type="button" class="chat-icon-btn" onclick="clearChat()" title="Clear conversation">🗑 Clear</button>
+        <button type="button" class="chat-icon-btn" onclick="toggleAssistant(false)" title="Close assistant"
+          aria-label="Close assistant">✕</button>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-body">
+      <div class="msg msg-bot">
+        Hello! I'm your AI project assistant. Ask me anything about your project health score, risks, active blockers,
+        sprint velocity, deliverables, or action items.
+      </div>
+    </div>
+
+    <div class="chips-wrap" id="quickChipsWrap">
+      <div class="chips-label">Quick Project Prompts</div>
+      <div class="chips" id="quickChips">
+        <button type="button" class="chip-btn" onclick="quickAsk('Are we on track for delivery?')">Are we on track for
+          delivery?</button>
+        <button type="button" class="chip-btn"
+          onclick="quickAsk('What are the biggest critical and high risks?')">Biggest critical &amp; high risks</button>
+        <button type="button" class="chip-btn"
+          onclick="quickAsk('Show open blockers, owners, and mitigation plans')">Open blockers &amp; owners</button>
+        <button type="button" class="chip-btn" onclick="quickAsk('List priority action items with deadlines')">Priority
+          action items &amp; deadlines</button>
+        <button type="button" class="chip-btn"
+          onclick="quickAsk('Summarize sprint velocity and schedule slippage')">Sprint velocity &amp; schedule
+          slippage</button>
+        <button type="button" class="chip-btn"
+          onclick="quickAsk('Summarize project scope, modules, and key deliverables')">Scope, modules &amp;
+          deliverables</button>
+      </div>
+    </div>
+
+    <div class="chat-foot">
+      <form class="chat-form" onsubmit="submitChat(event)">
+        <input id="chatInput" type="text" placeholder="Ask about health, velocity, blockers, risks..."
+          autocomplete="off" />
+        <button type="submit" id="btnSendChat" class="btn-primary" style="padding:8px 14px;">Send ➤</button>
+      </form>
+      <div class="chat-note">ⓘ Responses are grounded in uploaded docs and multi-agent reports.</div>
+    </div>
+  </section>
+
   <script>
     const VIEW_TITLES = {
       overview: "Project Overview",
+      upload: "Upload Documents",
+      scope: "Scope & Deliverables",
       risks: "Risks & Delivery Forecasts",
       blockers: "Blockers & Action Items",
-      scope: "Scope & Deliverables",
       docs: "Generated Documents",
-      upload: "Document Library & Upload",
-      assistant: "AI Project Assistant",
     };
 
     function escapeHtml(val) {
@@ -733,7 +1450,6 @@
         headingEl.textContent = "AI Project Intelligence & Risk Advisor";
       }
       if (!status) return;
-      document.getElementById("topDocCount").textContent = status.document_count;
       document.getElementById("docCoverageLabel").textContent = `${status.document_count} source document(s) ready`;
       document.getElementById("lastAnalyzedLabel").textContent = status.last_analyzed
         ? `Last Analyzed: ${status.last_analyzed}`
@@ -746,6 +1462,7 @@
         stBadge.className = "badge badge-warning";
         stBadge.textContent = "● Awaiting Upload";
       }
+      setStaleBanner(Boolean(status.reports_stale));
     }
 
     function renderOverview(data) {
@@ -919,21 +1636,25 @@
 
         donutBox.innerHTML = `
           <div class="donut-wrap">
-            <svg width="116" height="116" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>
-              ${segments}
-              <g transform="rotate(90 50 50)">
-                <text x="50" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${risk.identified_risks.length}</text>
-                <text x="50" y="61" text-anchor="middle" font-size="8.5" fill="#64748b">Total</text>
-              </g>
-            </svg>
-            <div class="legend">
-              ${Object.entries(counts).map(([k, v]) => `
-                <div class="legend-item">
-                  <span><span class="dot" style="background:${colors[k]};"></span>${k}</span>
-                  <strong>${v}</strong>
-                </div>
-              `).join("")}
+            <div class="donut-stage">
+              <svg width="164" height="164" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="14"></circle>
+                ${segments}
+                <g transform="rotate(90 50 50)">
+                  <text x="50" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${risk.identified_risks.length}</text>
+                  <text x="50" y="61" text-anchor="middle" font-size="8.5" fill="#64748b">Total</text>
+                </g>
+              </svg>
+            </div>
+            <div class="donut-footer">
+              <div class="legend">
+                ${Object.entries(counts).map(([k, v]) => `
+                  <div class="legend-item">
+                    <span><span class="dot" style="background:${colors[k]};"></span>${k}</span>
+                    <strong>${v}</strong>
+                  </div>
+                `).join("")}
+              </div>
             </div>
           </div>
         `;
@@ -972,22 +1693,32 @@
       if (!scope || !scope.milestones || !scope.milestones.length) {
         msBox.innerHTML = `<div class="empty">Run analysis to extract roadmap milestones.</div>`;
       } else {
-        msBox.innerHTML = scope.milestones.map(m => `
-          <div class="milestone-row">
-            <div>
-              <strong style="font-size:0.86rem;">${escapeHtml(m.milestone_name)}</strong>
-              <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">(${escapeHtml(m.timeline)})</span>
-              <div style="font-size:0.78rem; color:#475569; margin-top:3px;">${escapeHtml(m.key_deliverables.slice(0, 2).join(" • "))}</div>
-            </div>
-            <span class="badge badge-info">${m.key_deliverables.length} items</span>
+        const delivCount = (scope.key_deliverables || []).length;
+        const teamCount = (scope.team_roles || []).length;
+        msBox.innerHTML = `
+          <div>
+            ${scope.milestones.map(m => `
+              <div class="milestone-row">
+                <div>
+                  <strong style="font-size:0.86rem;">${escapeHtml(m.milestone_name)}</strong>
+                  <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">(${escapeHtml(m.timeline)})</span>
+                  <div style="font-size:0.78rem; color:#475569; margin-top:3px;">${escapeHtml(m.key_deliverables.slice(0, 3).join(" • "))}</div>
+                </div>
+                <span class="badge badge-info">${m.key_deliverables.length} items</span>
+              </div>
+            `).join("")}
           </div>
-        `).join("");
+          <div class="milestones-footer">
+            <span>${delivCount} deliverable(s) &amp; ${teamCount} team role(s) mapped</span>
+            <button class="link-btn" onclick="switchViewByName('scope')">Roadmap Details →</button>
+          </div>
+        `;
       }
     }
 
     window._riskSeverityFilter = "All";
     window._lastRiskData = null;
-    window._activeSubTabs = { risks: "identified", blockers: "blockers", scope: "summary", docs: "stories" };
+    window._activeSubTabs = { upload: "library", risks: "identified", blockers: "blockers", scope: "summary", docs: "stories" };
 
     function filterRisksBySeverity(sev) {
       window._riskSeverityFilter = sev;
@@ -1136,7 +1867,10 @@
 
         <div id="sub-blockers-actions" class="subpane ${activeTab === "actions" ? "active" : ""}">
           <div class="card">
-            <div class="card-head"><span class="card-title">Committed Action Items (${blocker.action_items.length})</span></div>
+            <div class="card-head" style="gap:10px; flex-wrap:wrap;">
+              <span class="card-title">Committed Action Items (${blocker.action_items.length})</span>
+              <input type="search" class="inline-filter" placeholder="🔍 Filter actions or owner..." oninput="applyTextFilter('sub-blockers-actions', 'tbody tr', this.value)" />
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Action</th><th>Owner</th><th>Target</th><th>Priority</th></tr></thead>
@@ -1298,7 +2032,10 @@
 
         <div id="sub-docs-stories" class="subpane ${activeTab === "stories" ? "active" : ""}">
           <div class="card">
-            <div class="card-head"><span class="card-title">Agile User Stories (${docs.user_stories.length})</span></div>
+            <div class="card-head" style="gap:10px; flex-wrap:wrap;">
+              <span class="card-title">Agile User Stories (${docs.user_stories.length})</span>
+              <input type="search" class="inline-filter" placeholder="🔍 Filter stories or module..." oninput="applyTextFilter('sub-docs-stories', '.detail-card', this.value)" />
+            </div>
             <div class="item-list">
               ${docs.user_stories.map(s => `
                 <div class="detail-card">
@@ -1317,7 +2054,10 @@
 
         <div id="sub-docs-risks" class="subpane ${activeTab === "risks" ? "active" : ""}">
           <div class="card">
-            <div class="card-head"><span class="card-title">Formal Risk Register (${docs.risk_register.length})</span></div>
+            <div class="card-head" style="gap:10px; flex-wrap:wrap;">
+              <span class="card-title">Formal Risk Register (${docs.risk_register.length})</span>
+              <input type="search" class="inline-filter" placeholder="🔍 Filter register or owner..." oninput="applyTextFilter('sub-docs-risks', 'tbody tr', this.value)" />
+            </div>
             <table>
               <thead><tr><th>ID</th><th>Risk</th><th>Score</th><th>Owner</th><th>Mitigation vs. Contingency</th></tr></thead>
               <tbody>
@@ -1340,7 +2080,10 @@
 
         <div id="sub-docs-actions" class="subpane ${activeTab === "actions" ? "active" : ""}">
           <div class="card">
-            <div class="card-head"><span class="card-title">Structured Action Items (${actionItems.length})</span></div>
+            <div class="card-head" style="gap:10px; flex-wrap:wrap;">
+              <span class="card-title">Structured Action Items (${actionItems.length})</span>
+              <input type="search" class="inline-filter" placeholder="🔍 Filter action items or owner..." oninput="applyTextFilter('sub-docs-actions', 'tbody tr', this.value)" />
+            </div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Action Item & Verification Criteria</th><th>Owner</th><th>Deadline</th><th>Priority</th><th>Status</th></tr></thead>
@@ -1366,20 +2109,24 @@
       `;
     }
 
-    function renderKnowledgeBase(status) {
-      const box = document.getElementById("docLibraryBox");
-      if (!status || !status.documents || !status.documents.length) {
-        box.innerHTML = `<div class="empty">No project documents uploaded yet.</div>`;
-        return;
-      }
-      box.innerHTML = status.documents.map(doc => `
+    function renderDocRowsHtml(docs, badgeLabel, badgeCls, subtitleHint = "") {
+      return docs.map(doc => `
         <div class="detail-card" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
           <div>
             <div class="detail-title">📄 ${escapeHtml(doc.name)}</div>
-            <div class="detail-meta" style="margin-bottom:0;">Format: ${escapeHtml(doc.extension)} • Size: ${doc.size_kb} KB</div>
+            <div class="detail-meta" style="margin-bottom:0;">Format: ${escapeHtml(doc.extension)} • Size: ${doc.size_kb} KB${subtitleHint}</div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="badge badge-healthy">Ready</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge ${badgeCls}">${badgeLabel}</span>
+            ${doc.can_revert ? `
+              <button
+                class="btn-link"
+                style="padding:5px 10px; font-size:0.76rem; border:1px solid var(--border); border-radius:8px;"
+                data-filename="${escapeHtml(doc.name)}"
+                onclick="revertDocument(this, this.dataset.filename)"
+                title="Roll back to previous version of this document"
+              >↩ Revert</button>
+            ` : ""}
             <button
               class="btn-danger-ghost"
               data-filename="${escapeHtml(doc.name)}"
@@ -1389,6 +2136,25 @@
           </div>
         </div>
       `).join("");
+    }
+
+    function renderKnowledgeBase(status) {
+      const box = document.getElementById("docLibraryBox");
+      const incBox = document.getElementById("incDocSummary");
+      const incBadge = document.getElementById("incDocCountBadge");
+      const docs = (status && status.documents) ? status.documents : [];
+      if (incBadge) incBadge.textContent = String(docs.length);
+
+      if (!docs.length) {
+        box.innerHTML = `<div class="empty">No project documents uploaded yet.</div>`;
+        if (incBox) incBox.innerHTML = `<div class="empty">Knowledge Base is currently empty. Upload files above to begin indexing.</div>`;
+        return;
+      }
+
+      box.innerHTML = renderDocRowsHtml(docs, "Ready", "badge-healthy");
+      if (incBox) {
+        incBox.innerHTML = renderDocRowsHtml(docs, "Indexed", "badge-info", " • Upload same filename to replace chunks cleanly");
+      }
     }
 
     function setStaleBanner(show) {
@@ -1406,12 +2172,41 @@
         const res = await fetch(`/api/documents/${encodeURIComponent(filename)}`, { method: "DELETE" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Failed to delete document");
+        document.querySelectorAll('.upload-log-row').forEach(row => {
+          if (row.dataset.filename === filename) row.remove();
+        });
         await loadDashboard();
-        setStaleBanner(true);
-        showToast(`Removed "${filename}". Click "Run Analysis" to refresh scores and insights.`);
+        setStaleBanner(Boolean(data.reports_stale));
+        if (data.remaining_documents === 0) {
+          showToast(`Removed "${filename}". Knowledge base is now empty.`);
+        } else {
+          showToast(`Removed "${filename}". Click "Run Analysis" to roll back scores and insights.`);
+        }
       } catch (err) {
         showToast(err.message, true);
         if (btn) { btn.disabled = false; btn.textContent = "🗑 Delete"; }
+      }
+    }
+
+    async function revertDocument(btn, filename) {
+      if (!filename) return;
+      if (!confirm(`Roll back "${filename}" to its immediately prior version?\n\nYou will be prompted to re-run analysis afterward.`)) {
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Reverting..."; }
+      try {
+        const res = await fetch(`/api/documents/${encodeURIComponent(filename)}/revert`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to revert document");
+        document.querySelectorAll('.upload-log-row').forEach(row => {
+          if (row.dataset.filename === filename) row.remove();
+        });
+        await loadDashboard();
+        setStaleBanner(Boolean(data.reports_stale));
+        showToast(`Rolled back "${filename}" (${data.chunks_indexed} chunks restored). Click "Run Analysis" to update scores.`);
+      } catch (err) {
+        showToast(err.message, true);
+        if (btn) { btn.disabled = false; btn.textContent = "↩ Revert"; }
       }
     }
 
@@ -1425,6 +2220,8 @@
         if (!res.ok) throw new Error(data.detail || "Workspace reset failed");
         setStaleBanner(false);
         document.getElementById("uploadLog").innerHTML = "";
+        const incLog = document.getElementById("incUploadLog");
+        if (incLog) incLog.innerHTML = "";
         await loadDashboard();
         showToast(`Workspace cleared (${data.files_removed} files and ${data.reports_removed} reports removed).`);
       } catch (err) {
@@ -1432,7 +2229,8 @@
       }
     }
 
-    async function runAnalysis() {
+    async function runAnalysis(options = {}) {
+      const { quiet = false } = options;
       const btn = document.getElementById("btnAnalyze");
       btn.disabled = true;
       btn.textContent = "⏳ Analyzing...";
@@ -1442,9 +2240,13 @@
         if (!res.ok) throw new Error(data.detail || "Analysis failed");
         setStaleBanner(false);
         await loadDashboard();
-        showToast("Multi-agent analysis and health scoring updated.");
+        if (!quiet) {
+          showToast("Multi-agent analysis, generated documents, and health scoring updated.");
+        }
+        return data;
       } catch (err) {
         showToast(err.message, true);
+        return null;
       } finally {
         btn.disabled = false;
         btn.textContent = "▶ Run Analysis";
@@ -1479,26 +2281,52 @@
       }
     }
 
-    async function uploadFiles(fileList) {
+    async function uploadFiles(fileList, logId = "uploadLog", autoAnalyze = false) {
       if (!fileList || !fileList.length) return;
       const form = new FormData();
       for (const f of fileList) form.append("files", f);
-      const logEl = document.getElementById("uploadLog");
-      logEl.innerHTML = `<div class="badge badge-info">⏳ Uploading & processing ${fileList.length} file(s)...</div>`;
+      const logEl = document.getElementById(logId) || document.getElementById("uploadLog");
+      logEl.innerHTML = `<div class="badge badge-info">⏳ ${autoAnalyze ? "Step 1/2: Uploading & indexing" : "Uploading & indexing"} ${fileList.length} file(s)...</div>`;
       try {
         const res = await fetch("/api/ingest", { method: "POST", body: form });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Upload failed");
-        logEl.innerHTML = data.processed.map(item => `
-          <div class="detail-card" style="margin-bottom:8px; border-color:${item.status === "indexed" ? "var(--healthy)" : "var(--critical)"};">
-            <strong>${escapeHtml(item.filename)}</strong> — ${item.status === "indexed" ? "Ready for analysis" : escapeHtml(item.detail)}
+        const hasIndexed = data.processed.some(item => item.status === "indexed");
+        const rowsHtml = data.processed.map(item => `
+          <div class="detail-card upload-log-row" data-filename="${escapeHtml(item.filename)}" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-color:${item.status === "indexed" ? "var(--healthy)" : "var(--critical)"};">
+            <div>
+              <strong>${escapeHtml(item.filename)}</strong> — ${item.status === "indexed"
+                ? `${escapeHtml(item.detail)} (${item.chunks_indexed} chunks indexed)`
+                : escapeHtml(item.detail)
+              }
+            </div>
+            ${item.status === "indexed"
+              ? `<button class="btn-danger-ghost" data-filename="${escapeHtml(item.filename)}" onclick="deleteDocument(this, this.dataset.filename)" title="Remove document from Knowledge Base">🗑 Delete</button>`
+              : ""
+            }
           </div>
         `).join("");
-        await loadDashboard();
-        if (data.processed.some(item => item.status === "indexed")) {
-          setStaleBanner(true);
+
+        if (autoAnalyze && hasIndexed) {
+          logEl.innerHTML = rowsHtml + `<div class="badge badge-info" style="margin-top:4px;">⏳ Step 2/2: Re-running multi-agent analysis, docs &amp; Project Health...</div>`;
+          await loadDashboard();
+          const analysisData = await runAnalysis({ quiet: true });
+          if (analysisData) {
+            const newScore = analysisData.health ? `${analysisData.health.overall_score.toFixed(1)}/100 (${analysisData.health.health_status})` : "updated";
+            logEl.innerHTML = rowsHtml + `<div style="font-size:0.78rem; color:var(--healthy-text); margin-top:4px;">✓ Indexed (${data.total_database_chunks} total chunks) &amp; all reports updated — Project Health: <strong>${escapeHtml(newScore)}</strong>.</div>`;
+            showToast(`Incremental upload analyzed automatically — Project Health: ${newScore}`);
+          } else {
+            setStaleBanner(true);
+          }
+          return;
         }
-        showToast("Documents uploaded and added to project knowledge base.");
+
+        logEl.innerHTML = rowsHtml + `<div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Total Knowledge Base Chunks: <strong>${data.total_database_chunks}</strong> • Click <strong>Run Analysis</strong> above whenever you are ready to refresh reports.</div>`;
+        await loadDashboard();
+        setStaleBanner(Boolean(data.reports_stale));
+        if (hasIndexed) {
+          showToast("Knowledge Base updated. Click 'Run Analysis' whenever ready to refresh reports.");
+        }
       } catch (err) {
         logEl.innerHTML = "";
         showToast(err.message, true);
@@ -1515,6 +2343,30 @@
       } catch {
         showToast("Copy blocked by browser clipboard permissions.", true);
       }
+    }
+
+    function applyTextFilter(containerId, itemSelector, query) {
+      const root = document.getElementById(containerId);
+      if (!root) return;
+      const q = String(query || "").trim().toLowerCase();
+      root.querySelectorAll(itemSelector).forEach(el => {
+        el.style.display = (!q || el.textContent.toLowerCase().includes(q)) ? "" : "none";
+      });
+    }
+
+    function formatBotMarkdown(raw) {
+      // Escape HTML first to stay XSS-safe, then render bold and inline code tokens
+      return escapeHtml(raw)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code style="background:#e2e8f0;padding:1px 4px;border-radius:4px;font-size:0.8em;">$1</code>');
+    }
+
+    function toggleQuickChips(forceShow) {
+      const wrap = document.getElementById("quickChipsWrap");
+      if (!wrap) return;
+      const isHidden = wrap.style.display === "none";
+      const show = typeof forceShow === "boolean" ? forceShow : isHidden;
+      wrap.style.display = show ? "" : "none";
     }
 
     function appendMessage(role, text, citations = [], isGrounded = true) {
@@ -1534,7 +2386,7 @@
             <span class="badge ${badgeCls}">${badgeLabel}</span>
             <button class="copy-btn" data-copy-text="${escapeHtml(text)}" onclick="copyBotMessage(this)">📋 Copy</button>
           </div>
-          <div class="msg-text">${escapeHtml(text)}</div>
+          <div class="msg-text">${formatBotMarkdown(text)}</div>
           ${cites}
         `;
       }
@@ -1543,29 +2395,41 @@
       return div;
     }
 
-    function handleTopSearch(event) {
-      event.preventDefault();
-      const val = document.getElementById("topSearchInput").value.trim();
-      if (!val) return;
-      document.getElementById("topSearchInput").value = "";
-      quickAsk(val);
+    function toggleAssistant(forceState) {
+      const drawer = document.getElementById("chatDrawer");
+      const fab = document.getElementById("chatFab");
+      const label = document.getElementById("chatFabLabel");
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : !drawer.classList.contains("open");
+      if (!shouldOpen && drawer.contains(document.activeElement)) {
+        fab.focus();
+      }
+      drawer.classList.toggle("open", shouldOpen);
+      drawer.setAttribute("aria-hidden", String(!shouldOpen));
+      fab.setAttribute("aria-expanded", String(shouldOpen));
+      label.textContent = shouldOpen ? "Close" : "Ask AI";
+      if (shouldOpen) {
+        setTimeout(() => document.getElementById("chatInput")?.focus(), 40);
+      }
     }
 
     function quickAsk(text) {
-      switchViewByName("assistant");
+      toggleAssistant(true);
       document.getElementById("chatInput").value = text;
       submitChat(new Event("submit"));
     }
 
     async function submitChat(event) {
       event.preventDefault();
-      switchViewByName("assistant");
+      toggleAssistant(true);
       const input = document.getElementById("chatInput");
       const btn = document.getElementById("btnSendChat");
       const q = input.value.trim();
       if (!q) return;
 
       input.value = "";
+      toggleQuickChips(false);
       appendMessage("user", q);
       btn.disabled = true;
 
@@ -1600,22 +2464,41 @@
       document.getElementById("chatMessages").innerHTML = `
         <div class="msg msg-bot">Conversation cleared. Ask a new question grounded in your project documents.</div>
       `;
+      toggleQuickChips(true);
     }
 
-    const dz = document.getElementById("dropzone");
-    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
-    dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
-    dz.addEventListener("drop", e => {
-      e.preventDefault();
-      dz.classList.remove("drag");
-      uploadFiles(e.dataTransfer.files);
+    function bindDropzone(dzId, logId, autoAnalyze = false) {
+      const dz = document.getElementById(dzId);
+      if (!dz) return;
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("drag");
+        uploadFiles(e.dataTransfer.files, logId, autoAnalyze);
+      });
+    }
+    bindDropzone("dropzone", "uploadLog", false);
+    bindDropzone("incDropzone", "incUploadLog", true);
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.getElementById("chatDrawer")?.classList.contains("open")) {
+        toggleAssistant(false);
+      }
     });
 
     const initialHash = window.location.hash.replace("#", "").trim();
-    if (initialHash && document.getElementById("view-" + initialHash)) {
+    if (initialHash === "assistant") {
+      toggleAssistant(true);
+    } else if (initialHash === "incremental") {
+      switchViewByName("upload");
+      const incBtn = document.querySelector('#view-upload .subtab-btn[data-subtab="incremental"]');
+      if (incBtn) switchSubTab("upload", "incremental", incBtn);
+    } else if (initialHash && document.getElementById("view-" + initialHash)) {
       switchViewByName(initialHash);
     }
     loadDashboard();
   </script>
 </body>
+
 </html>

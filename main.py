@@ -63,8 +63,11 @@ def handle_ingest(file_path: str):
         embeddings = embedder.embed_chunks(texts)
         print(f"   ✓ Generated {len(embeddings)} dense embeddings (384-dim).")
 
-        # 4. Save to ChromaDB
+        # 4. Save to ChromaDB (replace stale chunks if filename was previously indexed)
+        replaced = vector_store.delete_by_source(path.name)
         added = vector_store.add_chunks(chunks=chunks, embeddings=embeddings)
+        if replaced:
+            print(f"   ↻ Replaced {replaced} prior chunks for '{path.name}'.")
         print(f"   ✅ Successfully indexed {added} chunks into ChromaDB!")
         print(f"   📊 Total database chunks now: {vector_store.count()}\n")
 

@@ -103,7 +103,8 @@ class ProjectVectorStore:
     def search(
         self,
         query_embedding: List[float],
-        n_results: int = 3
+        n_results: int = 3,
+        source_file: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Performs nearest-neighbor semantic search against the collection.
@@ -111,6 +112,7 @@ class ProjectVectorStore:
         Args:
             query_embedding (List[float]): 384-dim query vector from embedder.py.
             n_results (int): Number of top similar chunks to return (default: 3).
+            source_file (str, optional): Restrict search to chunks from a single source file.
 
         Returns:
             List[Dict[str, Any]]: List of matching results sorted by similarity:
@@ -125,13 +127,20 @@ class ProjectVectorStore:
         if total_items == 0:
             return []
 
-        limit = min(n_results, total_items)
+        query_kwargs: Dict[str, Any] = {
+            "query_embeddings": [query_embedding],
+            "n_results": min(n_results, total_items),
+            "include": ["documents", "metadatas", "distances"],
+        }
+        if source_file:
+            matching = self._collection.get(where={"source_file": source_file}, include=[])
+            matched_count = len(matching.get("ids") or [])
+            if matched_count == 0:
+                return []
+            query_kwargs["where"] = {"source_file": source_file}
+            query_kwargs["n_results"] = min(n_results, matched_count)
 
-        results = self._collection.query(
-            query_embeddings=[query_embedding],
-            n_results=limit,
-            include=["documents", "metadatas", "distances"]
-        )
+        results = self._collection.query(**query_kwargs)
 
         formatted_results = []
         if not results["ids"] or not results["ids"][0]:
@@ -160,6 +169,16 @@ class ProjectVectorStore:
     def count(self) -> int:
         """Returns the total number of chunks currently stored in the collection."""
         return self._collection.count()
+
+    def list_sources(self) -> List[str]:
+        """Returns sorted unique source filenames indexed in the collection."""
+        data = self._collection.get(include=["metadatas"])
+        metas = data.get("metadatas") or []
+        return sorted({
+            str(m["source_file"])
+            for m in metas
+            if isinstance(m, dict) and m.get("source_file")
+        })
 
     def delete_by_source(self, source_file: str) -> int:
         """Removes all indexed chunks originating from a specific source filename."""

@@ -61,10 +61,13 @@ class BlockerIdentificationAgent(BaseProjectAgent):
     from meeting notes and project backlogs using grounded semantic retrieval.
     """
 
+    RETRIEVAL_TOP_K: int = 4
+
     TARGETED_QUERIES = [
-        "active blockers impediments disk space error 507 sandbox credentials expired and pending Google OAuth approval",
-        "architectural debates discussions JWT cookies and frontend backend API response format consensus",
-        "assigned action items commitments owners deadlines and sprint triage corrective tasks",
+        "active open blockers pending approvals remaining watchlist impediments",
+        "blocker resolution completed migration database scaling load test verification status recovered",
+        "architectural decisions technical consensus engineering debates and API contracts",
+        "assigned action items owners target deadlines sprint commitments and verification criteria",
     ]
 
     def identify_blockers(self, print_to_terminal: bool = True) -> BlockerActionReport:
@@ -94,11 +97,12 @@ class BlockerIdentificationAgent(BaseProjectAgent):
         # 2. Prepare System & User Prompts
         system_instruction = (
             "You are a Senior Technical Delivery Lead. Analyze the provided engineering meeting notes, "
-            "retrospectives, and task backlogs to extract active blockers, architectural decisions, "
+            "sprint progress reports, and task backlogs to extract blockers, architectural decisions, "
             "and concrete action items.\n"
-            "STRICT FACTUAL GROUNDING RULES:\n"
+            "STRICT FACTUAL & TEMPORAL GROUNDING RULES:\n"
             "1. Extract ONLY facts supported by the provided citations.\n"
-            "2. Identify clear blockers with owners and actionable resolution paths.\n"
+            "2. Check if any newer sprint/status report closes or resolves an earlier blocker; if so, set its "
+            "status strictly to \"Resolved\" (keep only unresolved items as \"Active\" or \"Triaged\").\n"
             "3. Ground all action items with assigned engineers, deadlines, and verification criteria.\n"
             "4. Return a valid JSON object matching the requested schema."
         )
@@ -112,9 +116,9 @@ GROUNDED DOCUMENTATION CONTEXT:
 ======================================================================
 
 EXTRACTION REQUIREMENTS:
-1. Extract 4 to 8 critical active or triaged blockers impeding development (e.g. staging disk space exhaustion, expired sandbox credentials, OAuth verification, API contract clashes).
-2. Extract key architectural decisions or debates logged in meeting transcripts (e.g. JWT vs Cookies, JSON envelope formatting).
-3. Extract 5 to 10 concrete, assigned action items with specified owners, target deadlines, and verification criteria.
+1. Extract critical blockers and reflect their CURRENT lifecycle status ("Active", "Triaged", or "Resolved" if later updates verify closure/mitigation).
+2. Extract key architectural decisions or resolved engineering consensus from the documentation.
+3. Extract 4 to 10 concrete assigned action items with owners, deadlines, and verification criteria.
 
 REQUIRED JSON SCHEMA STRUCTURE:
 {{

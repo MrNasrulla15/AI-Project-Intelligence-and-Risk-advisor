@@ -62,13 +62,8 @@ class BaseProjectAgent(ABC):
         unique_chunks: Dict[tuple, Dict[str, Any]] = {}
         sources_seen = set()
 
-        for query in self.TARGETED_QUERIES:
-            result = self.retriever.retrieve(
-                query=query,
-                top_k=self.RETRIEVAL_TOP_K,
-                similarity_threshold=self.SIMILARITY_THRESHOLD,
-            )
-            for item in result.get("results", []):
+        def _add_matches(items: List[Dict[str, Any]]) -> None:
+            for item in items:
                 meta = item.get("metadata", {})
                 source = meta.get("source_file", "unknown")
                 chunk_idx = meta.get("chunk_index", 0)
@@ -82,6 +77,28 @@ class BaseProjectAgent(ABC):
                         "similarity": item.get("similarity", 0.0),
                         "text": item.get("text", ""),
                     }
+
+        for query in self.TARGETED_QUERIES:
+            result = self.retriever.retrieve(
+                query=query,
+                top_k=self.RETRIEVAL_TOP_K,
+                similarity_threshold=self.SIMILARITY_THRESHOLD,
+            )
+            _add_matches(result.get("results", []))
+
+        # Ensure newly uploaded or smaller files are never crowded out by larger logs/CSVs
+        vector_store = getattr(self.retriever, "vector_store", None)
+        if vector_store and hasattr(vector_store, "list_sources") and self.TARGETED_QUERIES:
+            missing_sources = [s for s in vector_store.list_sources() if s not in sources_seen]
+            for missing_src in missing_sources:
+                for q in self.TARGETED_QUERIES[:2]:
+                    fallback = self.retriever.retrieve(
+                        query=q,
+                        top_k=2,
+                        similarity_threshold=self.SIMILARITY_THRESHOLD,
+                        source_file=missing_src,
+                    )
+                    _add_matches(fallback.get("results", []))
 
         context_parts = [
             f"[Citation {i} | Source: {c['source']} | Chunk: {c['chunk_index']} | Score: {c['similarity']:.2f}]\n{c['text']}"
@@ -108,8 +125,14 @@ class BaseProjectAgent(ABC):
             system_instruction=system_instruction,
             temperature=temperature,
         )
-        if not raw_json.get("source_citations"):
-            raw_json["source_citations"] = sources
+        allowed = set(sources)
+        raw_cites = raw_json.get("source_citations") or []
+        verified = []
+        for cite in raw_cites:
+            clean = str(cite).strip()
+            if clean in allowed and clean not in verified:
+                verified.append(clean)
+        raw_json["source_citations"] = verified or list(sources)
 
         return schema_cls.model_validate(raw_json)
 

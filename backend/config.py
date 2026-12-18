@@ -16,6 +16,8 @@ STATIC_DIR = FRONTEND_DIR / "static"
 DATA_DIR = PROJECT_ROOT / "data"
 DOCUMENTS_DIR = DATA_DIR / "documents"
 CHROMA_DIR = DATA_DIR / "chroma_db"
+HISTORY_DIR = DATA_DIR / ".history"
+SYNC_STATE_PATH = HISTORY_DIR / "sync_state.json"
 
 
 def get_reports_dir(override: Optional[str] = None) -> Path:

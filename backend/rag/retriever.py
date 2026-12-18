@@ -7,7 +7,7 @@ Implements:
 - Structured citation and context-block formatting for grounded prompt generation
 """
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from backend.rag.embedder import DocumentEmbedder
 from backend.rag.vector_store import ProjectVectorStore
 
@@ -37,7 +37,8 @@ class DocumentRetriever:
         self,
         query: str,
         top_k: int = 3,
-        similarity_threshold: float = 0.25
+        similarity_threshold: float = 0.25,
+        source_file: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Executes semantic search for a query and constructs a cited context block.
@@ -47,6 +48,7 @@ class DocumentRetriever:
             top_k (int): Maximum number of matching chunks to return.
             similarity_threshold (float): Minimum cosine similarity (0.0 to 1.0)
                                           required to consider a chunk relevant.
+            source_file (str, optional): Restrict search to a single indexed file.
 
         Returns:
             Dict[str, Any]: A retrieval payload containing:
@@ -62,7 +64,8 @@ class DocumentRetriever:
         # 2. Query vector store
         raw_results = self.vector_store.search(
             query_embedding=query_vector,
-            n_results=top_k
+            n_results=top_k,
+            source_file=source_file,
         )
 
         # 3. Filter using similarity threshold to suppress out-of-domain noise

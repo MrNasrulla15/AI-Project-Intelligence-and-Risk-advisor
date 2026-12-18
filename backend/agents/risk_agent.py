@@ -56,11 +56,13 @@ class RiskDetectionAgent(BaseProjectAgent):
     and forecasts schedule slippage based on documented team performance.
     """
 
+    RETRIEVAL_TOP_K: int = 4
+
     TARGETED_QUERIES = [
-        "Sprint 3 planned velocity actual story points completed schedule delay and deadline slippage",
-        "staging database disk space exhaustion storage outage Redis caching and data migration risk",
-        "security audit password hashing legacy algorithms SendGrid email rate limits and Stripe payment sandbox",
-        "team capacity backend lead medical leave frontend backend API contract clashes and CI CD test suite runtime",
+        "latest current sprint planned velocity actual story points completed recovery status and schedule slippage",
+        "database storage migration outage caching infrastructure scaling and reliability risk",
+        "security audit credentials secrets management API contract rate limits and third-party integrations",
+        "team capacity resource availability QA testing release readiness and CI pipeline",
     ]
 
     def detect_risks(self, print_to_terminal: bool = True) -> RiskForecastReport:
@@ -90,11 +92,14 @@ class RiskDetectionAgent(BaseProjectAgent):
         # 2. Prepare System & User Prompts
         system_instruction = (
             "You are a Senior Technical Delivery Analyst. Analyze the provided project documentation "
-            "excerpts to identify concrete risks, evaluate velocity performance, and forecast schedule slippage.\n"
-            "STRICT FACTUAL GROUNDING RULES:\n"
+            "excerpts to identify concrete remaining risks, evaluate latest sprint velocity performance, "
+            "and forecast schedule impact.\n"
+            "STRICT FACTUAL & TEMPORAL GROUNDING RULES:\n"
             "1. Extract ONLY facts supported by the provided citations.\n"
-            "2. Identify genuine risks across Technical, Schedule, Dependency, and Resource areas.\n"
-            "3. Ground all velocity metrics (planned points, actual points, slippage days) in the documented data.\n"
+            "2. Always prioritize the MOST RECENT sprint/status update for velocity, slippage, and overall status "
+            "(if a newer report confirms sprint recovery or mitigated risks, reflect the latest numbers and keep only "
+            "unresolved or watchlist risks).\n"
+            "3. Set schedule_variance_days to 0 when the latest status confirms the release is recovered / on track.\n"
             "4. Return a valid JSON object matching the requested schema."
         )
 
@@ -107,10 +112,10 @@ GROUNDED DOCUMENTATION CONTEXT:
 ======================================================================
 
 EXTRACTION REQUIREMENTS:
-1. Extract 6 to 10 concrete project risks spanning Technical, Schedule, External Dependency, and Resource categories.
-2. Ground all velocity figures (e.g., Sprint 3 planned points, completed points, velocity deficit percentage, days delayed).
-3. Evaluate the forecasted downstream impact on upcoming milestones (e.g., Sprint 4 cutover).
-4. Formulate 4 to 6 actionable, priority engineering recommendations to de-risk the release.
+1. Extract 3 to 8 concrete unresolved or watchlist risks spanning Technical, Schedule, External Dependency, and Resource categories (omit risks explicitly confirmed closed/mitigated in newer sprint reports).
+2. Ground velocity metrics strictly in the LATEST sprint reported (current_sprint, planned_velocity, actual_velocity, velocity_deficit_percentage, and remaining schedule_variance_days).
+3. Evaluate the forecasted impact on upcoming release milestones.
+4. Formulate 3 to 6 actionable priority engineering recommendations.
 
 REQUIRED JSON SCHEMA STRUCTURE:
 {{
@@ -130,11 +135,11 @@ REQUIRED JSON SCHEMA STRUCTURE:
     }}
   ],
   "delivery_forecast": {{
-    "current_sprint": "string",
-    "planned_velocity": 40,
-    "actual_velocity": 26,
-    "velocity_deficit_percentage": 35.0,
-    "schedule_variance_days": 4,
+    "current_sprint": "string (latest active/reported sprint)",
+    "planned_velocity": 0,
+    "actual_velocity": 0,
+    "velocity_deficit_percentage": 0.0,
+    "schedule_variance_days": 0,
     "forecasted_completion_impact": "string",
     "confidence_level": "High|Medium|Low"
   }},
