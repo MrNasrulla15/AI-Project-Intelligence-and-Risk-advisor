@@ -24,23 +24,19 @@
 </div>
 
 <details>
-<summary><strong>View Full-Resolution Dashboard Screenshots (8 Views)</strong></summary>
+<summary><strong>Key Highlights — Platform Screenshots (6 Views)</strong></summary>
 
-| Executive Overview & 4-Axis Radar | Upload Documents & Library |
+| Executive Overview & 4-Axis Radar | Grounded Floating Ask AI Chatbot |
 | :---: | :---: |
-| <img src="docs/screenshots/01_overview.png" width="460" alt="Overview Dashboard" /> | <img src="docs/screenshots/02_upload_library.png" width="460" alt="Upload Documents & Library" /> |
+| <img src="docs/screenshots/01_overview.png" width="460" alt="Overview Dashboard" /> | <img src="docs/screenshots/08_ask_ai.png" width="460" alt="Floating Ask AI Chatbot" /> |
 
-| Incremental Update & Chunk Replacement | Scope & Deliverables Agent |
+| Risks & Delivery Forecasts | Formal Generated Docs & Exports |
 | :---: | :---: |
-| <img src="docs/screenshots/03_incremental_update.png" width="460" alt="Incremental Update" /> | <img src="docs/screenshots/04_scope.png" width="460" alt="Scope & Deliverables" /> |
+| <img src="docs/screenshots/05_risks.png" width="460" alt="Risks & Forecasts" /> | <img src="docs/screenshots/07_generated_docs.png" width="460" alt="Generated Documents" /> |
 
-| Risks & Delivery Forecasts | Blockers & Action Items |
+| Dynamic Slide-Over Drawer & Dimmed Backdrop | Incremental Update & Chunk Replacement |
 | :---: | :---: |
-| <img src="docs/screenshots/05_risks.png" width="460" alt="Risks & Forecasts" /> | <img src="docs/screenshots/06_blockers.png" width="460" alt="Blockers & Actions" /> |
-
-| Generated Documentation & Exports | Floating Ask AI (Grounded RAG Chat) |
-| :---: | :---: |
-| <img src="docs/screenshots/07_generated_docs.png" width="460" alt="Generated Documents" /> | <img src="docs/screenshots/08_ask_ai.png" width="460" alt="Floating Ask AI Chatbot" /> |
+| <img src="docs/screenshots/01b_drawer_menu.png" width="460" alt="Slide-Over Navigation Drawer" /> | <img src="docs/screenshots/03_incremental_update.png" width="460" alt="Incremental Update" /> |
 
 </details>
 

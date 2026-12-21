@@ -273,12 +273,10 @@
     .top-brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
       border: none;
       background: transparent;
-      padding: 3px 6px;
+      padding: 4px 8px;
       border-radius: 8px;
-      color: var(--navy-900);
       text-align: left;
     }
 
@@ -287,32 +285,13 @@
       border-color: transparent;
     }
 
-    .top-brand-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
+    .top-brand-logo {
+      height: 30px;
+      width: auto;
+      max-width: 180px;
+      display: block;
       object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .top-brand-text {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .top-brand-name {
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--navy-900);
-    }
-
-    .top-brand-sub {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--muted);
+      mix-blend-mode: multiply;
     }
 
     /* Full-Width Workspace Container */
@@ -1178,8 +1157,8 @@
         padding: 10px 16px;
       }
 
-      .top-brand-sub {
-        display: none;
+      .top-brand-logo {
+        height: 26px;
       }
 
       .content-grid {
@@ -1251,11 +1230,7 @@
             </svg>
           </button>
           <button class="top-brand" type="button" onclick="switchViewByName('overview')" title="Return to Overview">
-            <img class="top-brand-icon" src="/static/projectmind-icon.png?v=2" alt="" />
-            <span class="top-brand-text">
-              <span class="top-brand-name">ProjectMind</span>
-              <span class="top-brand-sub">· RiskAdvisor</span>
-            </span>
+            <img class="top-brand-logo" src="/static/projectmind-logo.png" alt="ProjectMind — Project Intelligence &amp; Risk Advisor" />
           </button>
         </div>
       </header>
