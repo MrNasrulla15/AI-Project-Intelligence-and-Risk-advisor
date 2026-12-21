@@ -49,21 +49,78 @@
 
     /* App Shell */
     .shell {
-      display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
+      display: block;
       min-height: 100vh;
     }
 
-    /* Left Navy Sidebar */
+    /* Dimmed Backdrop Overlay */
+    .nav-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(10, 20, 38, 0.5);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .nav-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Slide-Over Navy Sidebar Drawer */
     .sidebar {
       background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
       color: #cbd5e1;
       display: flex;
       flex-direction: column;
-      padding: 20px 14px;
-      position: sticky;
+      padding: 18px 14px;
+      position: fixed;
       top: 0;
+      left: 0;
+      width: 264px;
+      max-width: 85vw;
       height: 100vh;
+      z-index: 50;
+      overflow-y: auto;
+      box-shadow: 14px 0 38px rgba(10, 20, 38, 0.36);
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-close-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .sidebar-close-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
     }
 
     .brand {
@@ -172,10 +229,96 @@
       min-width: 0;
     }
 
+    /* Top Header Bar with Hamburger Menu & Compact Brand */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy-900);
+      flex-shrink: 0;
+    }
+
+    .menu-toggle:hover {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .top-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: none;
+      background: transparent;
+      padding: 3px 6px;
+      border-radius: 8px;
+      color: var(--navy-900);
+      text-align: left;
+    }
+
+    .top-brand:hover {
+      background: #f1f5f9;
+      border-color: transparent;
+    }
+
+    .top-brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .top-brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-brand-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy-900);
+    }
+
+    .top-brand-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
     /* Full-Width Workspace Container */
     .content-grid {
       display: block;
-      padding: 22px 26px 88px;
+      padding: 20px 26px 88px;
     }
 
     /* Header Title Strip */
@@ -805,7 +948,7 @@
       position: fixed;
       right: 16px;
       bottom: 16px;
-      z-index: 60;
+      z-index: 40;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -1031,13 +1174,16 @@
     }
 
     @media (max-width: 920px) {
-      .shell {
-        grid-template-columns: 1fr;
+      .top-bar {
+        padding: 10px 16px;
       }
 
-      .sidebar {
-        height: auto;
-        position: static;
+      .top-brand-sub {
+        display: none;
+      }
+
+      .content-grid {
+        padding: 16px 16px 88px;
       }
 
       .kpi-grid {
@@ -1059,11 +1205,19 @@
 
 <body>
   <div class="shell">
-    <!-- Left Navigation Sidebar -->
-    <aside class="sidebar">
+    <!-- Dimmed Backdrop for Slide-Over Navigation -->
+    <div id="navBackdrop" class="nav-backdrop" onclick="toggleSidebar(false)" aria-hidden="true"></div>
+
+    <!-- Slide-Over Left Navigation Sidebar -->
+    <aside id="navSidebar" class="sidebar" aria-label="Workspace navigation" aria-hidden="true">
+      <div class="sidebar-top-row">
+        <span class="nav-label" style="margin-bottom:0; padding-left:4px;">Navigation</span>
+        <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" onclick="toggleSidebar(false)" aria-label="Close navigation menu">✕</button>
+      </div>
+
       <div class="brand">
         <div class="brand-card">
-          <img class="brand-img" src="/static/projectmind-logo.png" alt="ProjectMind — RiskAdvisor" />
+          <img class="brand-img" src="/static/projectmind-logo.png" alt="ProjectMind — AI Project Intelligent & RiskAdvisor" />
         </div>
         <div class="brand-sub">Project Intelligence &amp; Risk Advisor</div>
       </div>
@@ -1086,6 +1240,26 @@
 
     <!-- Main Content Area -->
     <div class="main-area">
+      <!-- Slim Sticky Top Header with Hamburger Toggle & Brand Anchor -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-controls="navSidebar" aria-expanded="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <button class="top-brand" type="button" onclick="switchViewByName('overview')" title="Return to Overview">
+            <img class="top-brand-icon" src="/static/projectmind-icon.png?v=2" alt="" />
+            <span class="top-brand-text">
+              <span class="top-brand-name">ProjectMind</span>
+              <span class="top-brand-sub">· RiskAdvisor</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
       <div class="content-grid">
         <div>
           <!-- Page Hero Header -->
@@ -1401,6 +1575,34 @@
       return "var(--primary)";
     }
 
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById("navSidebar");
+      const backdrop = document.getElementById("navBackdrop");
+      const toggleBtn = document.getElementById("menuToggleBtn");
+      if (!sidebar || !backdrop || !toggleBtn) return;
+
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : !sidebar.classList.contains("open");
+
+      if (!shouldOpen && sidebar.contains(document.activeElement)) {
+        toggleBtn.focus();
+      }
+
+      sidebar.classList.toggle("open", shouldOpen);
+      backdrop.classList.toggle("open", shouldOpen);
+      sidebar.setAttribute("aria-hidden", String(!shouldOpen));
+      backdrop.setAttribute("aria-hidden", String(!shouldOpen));
+      toggleBtn.setAttribute("aria-expanded", String(shouldOpen));
+
+      if (shouldOpen) {
+        if (document.getElementById("chatDrawer")?.classList.contains("open")) {
+          toggleAssistant(false);
+        }
+        setTimeout(() => document.getElementById("sidebarCloseBtn")?.focus(), 40);
+      }
+    }
+
     function switchView(name, btn) {
       if (!document.getElementById("view-" + name)) return;
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1408,6 +1610,7 @@
       if (btn) btn.classList.add("active");
       document.getElementById("view-" + name).classList.add("active");
       document.getElementById("breadcrumbView").textContent = VIEW_TITLES[name] || "Overview";
+      toggleSidebar(false);
       if (window.location.hash !== "#" + name) {
         history.replaceState(null, "", "#" + name);
       }
@@ -2410,6 +2613,9 @@
       fab.setAttribute("aria-expanded", String(shouldOpen));
       label.textContent = shouldOpen ? "Close" : "Ask AI";
       if (shouldOpen) {
+        if (document.getElementById("navSidebar")?.classList.contains("open")) {
+          toggleSidebar(false);
+        }
         setTimeout(() => document.getElementById("chatInput")?.focus(), 40);
       }
     }
@@ -2482,7 +2688,11 @@
     bindDropzone("incDropzone", "incUploadLog", true);
 
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && document.getElementById("chatDrawer")?.classList.contains("open")) {
+      if (e.key !== "Escape") return;
+      if (document.getElementById("navSidebar")?.classList.contains("open")) {
+        toggleSidebar(false);
+      }
+      if (document.getElementById("chatDrawer")?.classList.contains("open")) {
         toggleAssistant(false);
       }
     });

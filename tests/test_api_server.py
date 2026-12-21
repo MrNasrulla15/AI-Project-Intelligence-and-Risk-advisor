@@ -52,6 +52,9 @@ def _run_api_assertions() -> None:
         assert "copyBotMessage" in r_home.text
         assert "healthRadarChart" in r_home.text
         assert "Sprint Velocity</span>" not in r_home.text
+        assert "menuToggleBtn" in r_home.text
+        assert "navBackdrop" in r_home.text
+        assert "toggleSidebar" in r_home.text
 
         # 1b. Static logo & favicon assets
         assert client.get("/static/projectmind-logo.png").status_code == 200
